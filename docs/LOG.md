@@ -191,4 +191,6 @@ All free and maintained:
   - Each app has its own upload key, kept **outside** the repository in `../al-durra-signing/`. Back that folder up.
   - CI reads the keys from `CLIENT_*` and `DELIVERY_*` Actions secrets.
   - Without the secrets, builds still run but are unsigned and nothing is published.
-- **Environment:** builds use `env/example.json` (fixtures) unless a `CLIENT_ENV_JSON` or `DELIVERY_ENV_JSON` secret holds a real environment. Set those once staging exists.
+- **Environment:** builds use `env/example.json` (fixtures) unless a `CLIENT_ENV_JSON` or `DELIVERY_ENV_JSON` secret holds a real environment.
+  - Since 2026-12-19 both secrets point at a temporary tunnel to the backend, until the server has a domain. The address is kept out of the repository.
+  - To change the address: update `API_BASE_URL` in each app's `env/dev.json`, run `gh secret set CLIENT_ENV_JSON < apps/client/env/dev.json` (and the same for `DELIVERY_ENV_JSON`), then `gh workflow run ci.yml --ref master`. That publishes a new dev build without a commit.

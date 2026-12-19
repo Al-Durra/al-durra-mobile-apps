@@ -3,6 +3,7 @@
 #   every PR and push  → check (format, l10n parity, analyze, every test)
 #                       → Android release APK per app, iOS compile per app
 #   push to master     → publish both APKs to the rolling "dev-build" pre-release (when signing secrets exist)
+#   run by hand on master → same as a push; use it after changing a secret (e.g. a new API_BASE_URL)
 #   tag vX.Y.Z         → GitHub Release vX.Y.Z with APK + AAB per app
 #
 # Secrets (Settings → Secrets and variables → Actions). All optional; without them builds still run,
@@ -167,7 +168,7 @@ jobs:
   publish:
     name: Publish
     needs: [android, ios]
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
