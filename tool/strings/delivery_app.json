@@ -1,0 +1,380 @@
+{
+  "en": {
+    "badge": "DRIVER",
+    "tabs": {
+      "orders": "Orders",
+      "history": "History",
+      "cash": "Cash",
+      "profile": "Profile"
+    },
+    "common": {
+      "tapToSkip": "Tap to skip",
+      "items": {
+        "zero": "No items",
+        "one": "1 item",
+        "two": "2 items",
+        "few": "{} items",
+        "many": "{} items",
+        "other": "{} items"
+      },
+      "offline": "You're offline: steps need a connection",
+      "notFoundTitle": "Order not found",
+      "notFoundBody": "This order is no longer with you."
+    },
+    "auth": {
+      "eyebrow": "Drivers",
+      "title": "Sign in to deliver",
+      "body": "Use the phone number and password the store gave you.",
+      "phone": "Phone number",
+      "password": "Password",
+      "submit": "Sign in",
+      "noAccount": "Drivers can't sign up here. Ask the store for an account.",
+      "callStore": "Call the store",
+      "phoneRequired": "Enter your phone number.",
+      "passwordRequired": "Enter your password.",
+      "failed": "The phone number or password is wrong.",
+      "throttled": "Too many tries. Wait a minute and try again.",
+      "deactivated": "Your account was deactivated: contact the store.",
+      "demo": "Demo:"
+    },
+    "orders": {
+      "hello": "Hello, {name}",
+      "helloNoName": "Hello",
+      "today": "Your deliveries",
+      "active": "Active",
+      "toCollect": "To collect",
+      "outNow": "Out now",
+      "sections": {
+        "toPickUp": "To pick up",
+        "withMe": "With me",
+        "out": "Out for delivery",
+        "retry": "Needs a new try"
+      },
+      "emptyTitle": "No orders right now",
+      "emptyBody": "We'll notify you when an order is assigned to you.",
+      "cod": "Cash on delivery",
+      "card": "Card",
+      "paid": "Paid",
+      "photo": "Photo taken",
+      "removed": "This order was given to another driver."
+    },
+    "order": {
+      "toCollect": "Amount to collect",
+      "nothingToCollect": "Paid: nothing to collect",
+      "customer": "Customer",
+      "call": "Call",
+      "navigate": "Navigate",
+      "navigateWith": "Open directions in",
+      "googleMaps": "Google Maps",
+      "waze": "Waze",
+      "address": "Address",
+      "notes": "Delivery notes",
+      "noPin": "No map pin: directions use the address text.",
+      "items": "Items",
+      "sku": "SKU",
+      "placedAt": "Placed {date}",
+      "payment": "Payment",
+      "next": "Next step",
+      "waitingPack": "Waiting for the warehouse to pack it",
+      "waitingPackBody": "You can pick it up once it's packed. Pull to refresh.",
+      "statusNow": "Now: {status}"
+    },
+    "steps": {
+      "pickedUp": "Swipe to confirm pickup",
+      "out": "Swipe when you leave",
+      "delivered": "Swipe to confirm delivery",
+      "a11yPickedUp": "Confirm pickup",
+      "a11yOut": "Start delivery",
+      "a11yDelivered": "Confirm delivery",
+      "couldntDeliver": "Couldn't deliver",
+      "pickedUpDone": "Picked up. Swipe again when you leave.",
+      "outTitle": "On the way",
+      "outBody": "Drive safe. The customer can see you're on the way.",
+      "photoTitle": "Delivery photo",
+      "photoTake": "Take a photo",
+      "photoRetake": "Retake",
+      "photoUploading": "Uploading…",
+      "photoDone": "Photo uploaded",
+      "photoOptional": "Optional unless the store asks for one.",
+      "photoRequired": "The store needs a photo before you confirm delivery.",
+      "photoTooLarge": "The photo is over 8 MB. Take it again.",
+      "photoFailed": "The photo didn't upload. Try again."
+    },
+    "failed": {
+      "title": "Couldn't deliver",
+      "question": "What happened?",
+      "reasons": {
+        "no_answer": "No answer",
+        "wrong_address": "Wrong address",
+        "refused": "The customer refused it",
+        "reschedule": "The customer asked for another time",
+        "other": "Something else"
+      },
+      "reasonHints": {
+        "no_answer": "Nobody answered the door or the phone",
+        "wrong_address": "The address can't be found or is wrong",
+        "refused": "The customer didn't accept the order",
+        "reschedule": "Deliver it on another day",
+        "other": "Tell staff in the note"
+      },
+      "note": "Note for staff (optional)",
+      "noteHint": "Staff will read this",
+      "submit": "Report",
+      "pickReason": "Choose a reason first.",
+      "doneTitle": "Reported",
+      "doneBody": "Staff will decide the next step."
+    },
+    "delivered": {
+      "title": "Delivered",
+      "collected": "Collected",
+      "cardPaid": "Paid by card: nothing to collect",
+      "next": "Next order",
+      "back": "Back to orders"
+    },
+    "history": {
+      "title": "History",
+      "subtitle": "Orders you moved, newest first.",
+      "emptyTitle": "No deliveries yet",
+      "emptyBody": "Orders you deliver will show here.",
+      "cashCollected": "Cash collected",
+      "total": "Total"
+    },
+    "cash": {
+      "title": "Cash",
+      "held": "Cash you hold",
+      "heldBody": "Hand it to the store at the next settlement.",
+      "unsettled": "Not settled yet",
+      "noneHeld": "You hold no cash right now.",
+      "deliveredAt": "Delivered {date}",
+      "settlements": "Settlements",
+      "noSettlements": "No settlements yet.",
+      "due": "Due",
+      "received": "Received",
+      "difference": "Difference"
+    },
+    "profile": {
+      "title": "My account",
+      "settings": "Settings",
+      "language": "Language",
+      "languages": {
+        "ar": "العربية",
+        "en": "English"
+      },
+      "theme": "Appearance",
+      "themes": {
+        "system": "Match the phone",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "store": "The store",
+      "callStore": "Call the store",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "version": "Version {version}",
+      "signOut": "Sign out",
+      "signOutConfirm": "Sign out of the driver app on this phone?",
+      "privacy": "Customer details stay on screen only. They're never saved on this phone."
+    },
+    "push": {
+      "assignedTitle": "New order assigned",
+      "assignedBody": "Order {reference} is on your list.",
+      "unassigned": "Order {reference} was taken off your list.",
+      "cancelledTitle": "Don't deliver this order",
+      "cancelledBody": "Order {reference} was cancelled. Bring it back to the store.",
+      "cancelledOk": "Understood",
+      "permissionTitle": "Hear about new orders at once",
+      "permissionBody": "Turn on notifications so we can tell you when an order is assigned to you, taken off your list or cancelled.",
+      "permissionAllow": "Turn on notifications",
+      "permissionLater": "Not now"
+    }
+  },
+  "ar": {
+    "badge": "السائق",
+    "tabs": {
+      "orders": "الطلبات",
+      "history": "السجل",
+      "cash": "النقدية",
+      "profile": "حسابي"
+    },
+    "common": {
+      "tapToSkip": "اضغط للتخطي",
+      "items": {
+        "zero": "لا توجد منتجات",
+        "one": "منتج واحد",
+        "two": "منتجان",
+        "few": "{} منتجات",
+        "many": "{} منتجًا",
+        "other": "{} منتج"
+      },
+      "offline": "أنت غير متصل: الخطوات تحتاج اتصالًا بالإنترنت",
+      "notFoundTitle": "الطلب غير موجود",
+      "notFoundBody": "لم يعد هذا الطلب معك."
+    },
+    "auth": {
+      "eyebrow": "السائقون",
+      "title": "سجّل الدخول لبدء التوصيل",
+      "body": "استخدم رقم الهاتف وكلمة المرور اللذين أعطاهما لك المتجر.",
+      "phone": "رقم الهاتف",
+      "password": "كلمة المرور",
+      "submit": "تسجيل الدخول",
+      "noAccount": "لا يمكن للسائقين إنشاء حساب من هنا. اطلب حسابًا من المتجر.",
+      "callStore": "اتصل بالمتجر",
+      "phoneRequired": "أدخل رقم هاتفك.",
+      "passwordRequired": "أدخل كلمة المرور.",
+      "failed": "رقم الهاتف أو كلمة المرور غير صحيح.",
+      "throttled": "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
+      "deactivated": "تم إيقاف حسابك: تواصل مع المتجر.",
+      "demo": "تجريبي:"
+    },
+    "orders": {
+      "hello": "أهلًا، {name}",
+      "helloNoName": "أهلًا بك",
+      "today": "توصيلاتك",
+      "active": "نشطة",
+      "toCollect": "للتحصيل",
+      "outNow": "في الطريق",
+      "sections": {
+        "toPickUp": "للاستلام من المخزن",
+        "withMe": "معي",
+        "out": "في الطريق للعميل",
+        "retry": "تحتاج محاولة جديدة"
+      },
+      "emptyTitle": "لا توجد طلبات الآن",
+      "emptyBody": "سنُعلمك فور إسناد طلب إليك.",
+      "cod": "الدفع عند الاستلام",
+      "card": "بطاقة",
+      "paid": "مدفوع",
+      "photo": "تم التقاط الصورة",
+      "removed": "أُسند هذا الطلب لسائق آخر."
+    },
+    "order": {
+      "toCollect": "المبلغ المطلوب تحصيله",
+      "nothingToCollect": "مدفوع: لا يوجد مبلغ للتحصيل",
+      "customer": "العميل",
+      "call": "اتصال",
+      "navigate": "الاتجاهات",
+      "navigateWith": "افتح الاتجاهات في",
+      "googleMaps": "خرائط جوجل",
+      "waze": "Waze",
+      "address": "العنوان",
+      "notes": "ملاحظات التوصيل",
+      "noPin": "لا يوجد موقع على الخريطة: الاتجاهات تعتمد على نص العنوان.",
+      "items": "المنتجات",
+      "sku": "الكود",
+      "placedAt": "طُلب {date}",
+      "payment": "الدفع",
+      "next": "الخطوة التالية",
+      "waitingPack": "في انتظار تجهيز الطلب في المخزن",
+      "waitingPackBody": "يمكنك استلامه بعد تجهيزه. اسحب للتحديث.",
+      "statusNow": "الآن: {status}"
+    },
+    "steps": {
+      "pickedUp": "اسحب لتأكيد الاستلام",
+      "out": "اسحب عند الانطلاق",
+      "delivered": "اسحب لتأكيد التسليم",
+      "a11yPickedUp": "تأكيد الاستلام",
+      "a11yOut": "بدء التوصيل",
+      "a11yDelivered": "تأكيد التسليم",
+      "couldntDeliver": "تعذّر التسليم",
+      "pickedUpDone": "تم الاستلام. اسحب مرة أخرى عند الانطلاق.",
+      "outTitle": "في الطريق",
+      "outBody": "قُد بأمان. يستطيع العميل أن يرى أنك في الطريق.",
+      "photoTitle": "صورة التسليم",
+      "photoTake": "التقط صورة",
+      "photoRetake": "إعادة الالتقاط",
+      "photoUploading": "جارٍ الرفع…",
+      "photoDone": "تم رفع الصورة",
+      "photoOptional": "اختيارية ما لم يطلبها المتجر.",
+      "photoRequired": "يطلب المتجر صورة قبل تأكيد التسليم.",
+      "photoTooLarge": "حجم الصورة أكبر من ٨ ميجابايت. التقطها مرة أخرى.",
+      "photoFailed": "لم تُرفع الصورة. حاول مرة أخرى."
+    },
+    "failed": {
+      "title": "تعذّر التسليم",
+      "question": "ماذا حدث؟",
+      "reasons": {
+        "no_answer": "لا يوجد رد",
+        "wrong_address": "العنوان غير صحيح",
+        "refused": "رفض العميل الاستلام",
+        "reschedule": "طلب العميل موعدًا آخر",
+        "other": "سبب آخر"
+      },
+      "reasonHints": {
+        "no_answer": "لم يرد أحد على الباب أو الهاتف",
+        "wrong_address": "تعذّر الوصول إلى العنوان أو أنه خاطئ",
+        "refused": "لم يقبل العميل الطلب",
+        "reschedule": "التوصيل في يوم آخر",
+        "other": "اشرح لفريق المتجر في الملاحظة"
+      },
+      "note": "ملاحظة لفريق المتجر (اختيارية)",
+      "noteHint": "سيقرأ فريق المتجر هذه الملاحظة",
+      "submit": "إبلاغ",
+      "pickReason": "اختر سببًا أولًا.",
+      "doneTitle": "تم الإبلاغ",
+      "doneBody": "سيقرر فريق المتجر الخطوة التالية."
+    },
+    "delivered": {
+      "title": "تم التسليم",
+      "collected": "تم تحصيل",
+      "cardPaid": "مدفوع بالبطاقة: لا يوجد مبلغ للتحصيل",
+      "next": "الطلب التالي",
+      "back": "العودة للطلبات"
+    },
+    "history": {
+      "title": "السجل",
+      "subtitle": "الطلبات التي تعاملت معها، الأحدث أولًا.",
+      "emptyTitle": "لا توجد توصيلات بعد",
+      "emptyBody": "ستظهر هنا الطلبات التي توصلها.",
+      "cashCollected": "النقدية المحصلة",
+      "total": "الإجمالي"
+    },
+    "cash": {
+      "title": "النقدية",
+      "held": "النقدية التي معك",
+      "heldBody": "سلّمها للمتجر في التسوية القادمة.",
+      "unsettled": "لم تتم تسويتها بعد",
+      "noneHeld": "لا تحمل أي نقدية الآن.",
+      "deliveredAt": "سُلّم {date}",
+      "settlements": "التسويات",
+      "noSettlements": "لا توجد تسويات بعد.",
+      "due": "المستحق",
+      "received": "المستلم",
+      "difference": "الفرق"
+    },
+    "profile": {
+      "title": "حسابي",
+      "settings": "الإعدادات",
+      "language": "اللغة",
+      "languages": {
+        "ar": "العربية",
+        "en": "English"
+      },
+      "theme": "المظهر",
+      "themes": {
+        "system": "حسب الهاتف",
+        "light": "فاتح",
+        "dark": "داكن"
+      },
+      "store": "المتجر",
+      "callStore": "اتصل بالمتجر",
+      "whatsapp": "واتساب",
+      "email": "البريد الإلكتروني",
+      "version": "الإصدار {version}",
+      "signOut": "تسجيل الخروج",
+      "signOutConfirm": "تسجيل الخروج من تطبيق السائق على هذا الهاتف؟",
+      "privacy": "بيانات العملاء تظهر على الشاشة فقط، ولا تُحفظ على هذا الهاتف أبدًا."
+    },
+    "push": {
+      "assignedTitle": "تم إسناد طلب جديد إليك",
+      "assignedBody": "الطلب {reference} في قائمتك الآن.",
+      "unassigned": "تم سحب الطلب {reference} من قائمتك.",
+      "cancelledTitle": "لا تُسلّم هذا الطلب",
+      "cancelledBody": "تم إلغاء الطلب {reference}. أعده إلى المتجر.",
+      "cancelledOk": "فهمت",
+      "permissionTitle": "اعرف بالطلبات الجديدة فورًا",
+      "permissionBody": "فعّل الإشعارات لنخبرك عند إسناد طلب إليك أو سحبه من قائمتك أو إلغائه.",
+      "permissionAllow": "تفعيل الإشعارات",
+      "permissionLater": "ليس الآن"
+    }
+  }
+}

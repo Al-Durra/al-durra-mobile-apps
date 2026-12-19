@@ -1,0 +1,7 @@
+{
+  "APP_ENV": "dev",
+  "API_BASE_URL": "fixtures",
+  "WEBSITE_URL": "https://aldurra.eg",
+  "FIREBASE_ENABLED": false,
+  "MAPS_ENABLED": false
+}

@@ -1,0 +1,294 @@
+{
+  "en": {
+    "tabs": {
+      "home": "Home",
+      "shop": "Shop",
+      "cart": "Cart",
+      "wishlist": "Wishlist",
+      "account": "Account"
+    },
+    "common": {
+      "seeAll": "See all",
+      "done": "Done",
+      "undo": "Undo",
+      "skip": "Skip",
+      "or": "or",
+      "notFoundTitle": "We couldn't find this",
+      "notFoundBody": "It may have been removed, or the link changed.",
+      "backHome": "Back to home"
+    },
+    "search": {
+      "recent": "Recent searches",
+      "clear": "Clear",
+      "hint": "Search by name, brand or SKU",
+      "start": "What are you looking for today?",
+      "startBody": "Phones, screens and home appliances from the brands you trust.",
+      "suggestions": "Popular"
+    },
+    "shop": {
+      "filterSheet": "Filter products",
+      "sortSheet": "Sort products",
+      "priceFrom": "From {amount}",
+      "priceTo": "To {amount}",
+      "categories": "Departments",
+      "removeFilter": "Remove filter {name}",
+      "loadingMore": "Loading more products…"
+    },
+    "product": {
+      "quantity": "Quantity",
+      "viewCart": "View cart",
+      "noReviewsYet": "No reviews yet. Be the first after your order arrives.",
+      "seeAllReviews": "See all {count} reviews",
+      "allReviews": "All reviews",
+      "zoomHint": "Pinch to zoom",
+      "imageOf": "Image {index} of {count}",
+      "chooseOption": "Choose an option",
+      "writeReview": "Write a review",
+      "editReview": "Edit your review",
+      "share": "Share"
+    },
+    "cart": {
+      "removed": "Removed from your cart",
+      "signInToCheckout": "Sign in to check out",
+      "lineCount": "{count} items in your cart"
+    },
+    "wishlist": {
+      "signInHint": "Sign in to keep your wishlist on all your devices."
+    },
+    "account": {
+      "guestTitle": "Welcome to Al Durra",
+      "guestBody": "Sign in to follow your orders, save addresses and keep your wishlist.",
+      "createAccount": "Create an account",
+      "store": "The store",
+      "settings": "Settings",
+      "language": "Language",
+      "theme": "Appearance",
+      "themes": {
+        "system": "Match the phone",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "help": "Help and contact",
+      "helpBody": "Our team answers from 10am to 8pm.",
+      "version": "Version {version}",
+      "orders": "My orders",
+      "addresses": "Saved addresses",
+      "profile": "Account details",
+      "security": "Password and sign-in",
+      "signOutConfirm": "Sign out of your account on this phone?",
+      "deleteAccount": "Delete account",
+      "call": "Call {number}",
+      "whatsapp": "WhatsApp",
+      "email": "Email us",
+      "recentOrders": "Recent orders",
+      "emailNone": "No email yet",
+      "phoneNone": "No mobile number yet",
+      "deletePasswordHint": "Enter your password to confirm.",
+      "newAddressTitle": "New address",
+      "editAddressTitle": "Edit address",
+      "emailVerified": "Confirmed",
+      "passwordSet": "Password saved",
+      "activeOrders": "{count} on the way"
+    },
+    "auth": {
+      "resendIn": "Send a new code in {seconds} s",
+      "codeHint": "Codes go to the team's Slack while the store is in testing.",
+      "newPasswordTitle": "Choose a new password",
+      "signedOutEverywhere": "You were signed out on every device. Sign in with the new password.",
+      "demo": "Demo: +201001234567 / password · code 123456"
+    },
+    "checkout": {
+      "pickGovernorate": "Choose your governorate",
+      "searchGovernorate": "Search governorates",
+      "noGovernorate": "No governorate matches.",
+      "fee": "EGP {amount}",
+      "days": "{min}–{max} days",
+      "reviewChanges": "Your order changed. Check it, then place it again.",
+      "shippingPending": "Choose a governorate to see the delivery fee",
+      "edit": "Edit",
+      "paymentCardNote": "Pay by card when your order arrives.",
+      "tapToSkip": "Tap to skip",
+      "trackOrder": "Track my order",
+      "placedEstimate": "Expected between {from} and {to}",
+      "copied": "Order number copied",
+      "deliverTo": "Deliver to",
+      "contactTitle": "Who receives it"
+    },
+    "orders": {
+      "items": {
+        "zero": "No items",
+        "one": "1 item",
+        "two": "2 items",
+        "few": "{} items",
+        "many": "{} items",
+        "other": "{} items"
+      },
+      "placedOn": "Placed {date}",
+      "live": "Live",
+      "cancelledNote": "This order was cancelled. Nothing will be charged.",
+      "failedNote": "The courier couldn't reach you. We'll try again and call you first.",
+      "returnedNote": "The order came back to our store. Our team will contact you.",
+      "reorderTitle": "Back in your cart",
+      "reorderAdded": "Added to your cart",
+      "reorderSkipped": "Not available any more",
+      "goToCart": "Go to cart",
+      "keepShopping": "Keep shopping",
+      "unavailableItem": "No longer on sale",
+      "eta": "Expected by {date}",
+      "help": "Need help with this order?"
+    },
+    "push": {
+      "permissionTitle": "Follow your order",
+      "permissionBody": "Turn on notifications to hear when your order is confirmed, on its way and delivered.",
+      "permissionAllow": "Turn on notifications",
+      "permissionLater": "Not now",
+      "open": "Open"
+    }
+  },
+  "ar": {
+    "tabs": {
+      "home": "الرئيسية",
+      "shop": "المتجر",
+      "cart": "السلة",
+      "wishlist": "المفضلة",
+      "account": "حسابي"
+    },
+    "common": {
+      "seeAll": "عرض الكل",
+      "done": "تم",
+      "undo": "تراجع",
+      "skip": "تخطي",
+      "or": "أو",
+      "notFoundTitle": "لم نجد ما تبحث عنه",
+      "notFoundBody": "ربما أُزيل، أو تغيّر الرابط.",
+      "backHome": "العودة للرئيسية"
+    },
+    "search": {
+      "recent": "عمليات البحث الأخيرة",
+      "clear": "مسح",
+      "hint": "ابحث بالاسم أو الماركة أو الكود",
+      "start": "بتدور على إيه النهارده؟",
+      "startBody": "موبايلات وشاشات وأجهزة منزلية من الماركات اللي بتثق فيها.",
+      "suggestions": "الأكثر بحثًا"
+    },
+    "shop": {
+      "filterSheet": "تصفية المنتجات",
+      "sortSheet": "ترتيب المنتجات",
+      "priceFrom": "من {amount}",
+      "priceTo": "إلى {amount}",
+      "categories": "الأقسام",
+      "removeFilter": "إزالة فلتر {name}",
+      "loadingMore": "جارٍ تحميل المزيد من المنتجات…"
+    },
+    "product": {
+      "quantity": "الكمية",
+      "viewCart": "عرض السلة",
+      "noReviewsYet": "لا توجد تقييمات بعد. كن أول من يقيّم بعد استلام طلبك.",
+      "seeAllReviews": "عرض كل التقييمات ({count})",
+      "allReviews": "كل التقييمات",
+      "zoomHint": "قرّب بإصبعين للتكبير",
+      "imageOf": "الصورة {index} من {count}",
+      "chooseOption": "اختر النوع",
+      "writeReview": "اكتب تقييمًا",
+      "editReview": "عدّل تقييمك",
+      "share": "مشاركة"
+    },
+    "cart": {
+      "removed": "أُزيل من سلتك",
+      "signInToCheckout": "سجّل الدخول لإتمام الطلب",
+      "lineCount": "{count} منتجات في سلتك"
+    },
+    "wishlist": {
+      "signInHint": "سجّل الدخول لتحتفظ بمفضلتك على كل أجهزتك."
+    },
+    "account": {
+      "guestTitle": "أهلًا بك في الدرة",
+      "guestBody": "سجّل الدخول لتتابع طلباتك وتحفظ عناوينك وقائمة مفضلتك.",
+      "createAccount": "إنشاء حساب",
+      "store": "المتجر",
+      "settings": "الإعدادات",
+      "language": "اللغة",
+      "theme": "المظهر",
+      "themes": {
+        "system": "حسب الهاتف",
+        "light": "فاتح",
+        "dark": "داكن"
+      },
+      "help": "المساعدة والتواصل",
+      "helpBody": "فريقنا متاح من ١٠ صباحًا حتى ٨ مساءً.",
+      "version": "الإصدار {version}",
+      "orders": "طلباتي",
+      "addresses": "العناوين المحفوظة",
+      "profile": "بيانات الحساب",
+      "security": "كلمة المرور وطرق الدخول",
+      "signOutConfirm": "تسجيل الخروج من حسابك على هذا الهاتف؟",
+      "deleteAccount": "حذف الحساب",
+      "call": "اتصل بـ {number}",
+      "whatsapp": "واتساب",
+      "email": "راسلنا",
+      "recentOrders": "أحدث الطلبات",
+      "emailNone": "لا يوجد بريد إلكتروني بعد",
+      "phoneNone": "لا يوجد رقم موبايل بعد",
+      "deletePasswordHint": "أدخل كلمة المرور للتأكيد.",
+      "newAddressTitle": "عنوان جديد",
+      "editAddressTitle": "تعديل العنوان",
+      "emailVerified": "مؤكد",
+      "passwordSet": "تم حفظ كلمة المرور",
+      "activeOrders": "{count} في الطريق"
+    },
+    "auth": {
+      "resendIn": "إرسال كود جديد بعد {seconds} ث",
+      "codeHint": "الأكواد تصل لقناة الفريق على Slack أثناء فترة التجربة.",
+      "newPasswordTitle": "اختر كلمة مرور جديدة",
+      "signedOutEverywhere": "تم تسجيل خروجك من كل الأجهزة. سجّل الدخول بكلمة المرور الجديدة.",
+      "demo": "تجريبي: ‎+201001234567‎ / password · الكود 123456"
+    },
+    "checkout": {
+      "pickGovernorate": "اختر محافظتك",
+      "searchGovernorate": "ابحث عن محافظة",
+      "noGovernorate": "لا توجد محافظة بهذا الاسم.",
+      "fee": "{amount} ج.م",
+      "days": "{min}–{max} أيام",
+      "reviewChanges": "تغيّر طلبك. راجعه ثم أكّده مرة أخرى.",
+      "shippingPending": "اختر المحافظة لتظهر رسوم التوصيل",
+      "edit": "تعديل",
+      "paymentCardNote": "ادفع بالبطاقة عند استلام طلبك.",
+      "tapToSkip": "اضغط للتخطي",
+      "trackOrder": "تتبّع طلبي",
+      "placedEstimate": "متوقع بين {from} و{to}",
+      "copied": "تم نسخ رقم الطلب",
+      "deliverTo": "التوصيل إلى",
+      "contactTitle": "من سيستلم الطلب"
+    },
+    "orders": {
+      "items": {
+        "zero": "لا منتجات",
+        "one": "منتج واحد",
+        "two": "منتجان",
+        "few": "{} منتجات",
+        "many": "{} منتجًا",
+        "other": "{} منتج"
+      },
+      "placedOn": "طُلب في {date}",
+      "live": "مباشر",
+      "cancelledNote": "تم إلغاء هذا الطلب، ولن يُحصّل أي مبلغ.",
+      "failedNote": "لم يتمكن المندوب من الوصول إليك. سنحاول مرة أخرى ونتصل بك أولًا.",
+      "returnedNote": "عاد الطلب إلى متجرنا، وسيتواصل معك فريقنا.",
+      "reorderTitle": "عادت إلى سلتك",
+      "reorderAdded": "أُضيفت إلى سلتك",
+      "reorderSkipped": "لم تعد متاحة",
+      "goToCart": "اذهب إلى السلة",
+      "keepShopping": "تابع التسوق",
+      "unavailableItem": "لم يعد متاحًا للبيع",
+      "eta": "متوقع بحلول {date}",
+      "help": "تحتاج مساعدة في هذا الطلب؟"
+    },
+    "push": {
+      "permissionTitle": "تابع طلبك",
+      "permissionBody": "فعّل الإشعارات لنخبرك عند تأكيد طلبك وخروجه للتوصيل وتسليمه.",
+      "permissionAllow": "تفعيل الإشعارات",
+      "permissionLater": "ليس الآن",
+      "open": "عرض"
+    }
+  }
+}

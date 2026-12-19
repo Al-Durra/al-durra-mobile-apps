@@ -1,0 +1,5 @@
+package com.aldurra.durra_delivery
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()

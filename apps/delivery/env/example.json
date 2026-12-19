@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "dev",
+  "API_BASE_URL": "fixtures",
+  "FIREBASE_ENABLED": false
+}

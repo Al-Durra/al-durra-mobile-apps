@@ -1,0 +1,41 @@
+# Al Durra mobile apps
+
+[![CI/CD](https://github.com/Al-Durra/al-durra-mobile-apps/actions/workflows/ci.yml/badge.svg)](https://github.com/Al-Durra/al-durra-mobile-apps/actions/workflows/ci.yml)
+
+Flutter apps for Al Durra Electronics. Both use the website's theme, with Arabic as the default language and English available.
+
+| App | Folder | For |
+|---|---|---|
+| Al Durra | [apps/client](apps/client) | Customers: the whole store, cart, checkout, orders and account. |
+| Durra Driver | [apps/delivery](apps/delivery) | Al Durra's delivery drivers: assigned orders, delivery steps, cash. |
+
+Shared code lives in [packages/](packages):
+- `durra_core`: API, errors and storage.
+- `durra_ui`: theme, components and brand animations.
+- `durra_push`: notifications.
+
+## Start
+
+Flutter is pinned with [FVM](https://fvm.app) (`.fvmrc`).
+
+```sh
+fvm install
+cd apps/client && cp env/example.json env/dev.json && fvm flutter run --dart-define-from-file=env/dev.json
+```
+
+`env/example.json` runs on built-in test data, so no backend is needed. Each app's README has its demo account.
+
+## Builds
+
+[GitHub Actions](.github/workflows/ci.yml) runs on every pull request and every push:
+
+1. **Check:** formatting, Arabic/English key parity, `flutter analyze`, then every test (`tool/check.sh`).
+2. **Builds:** an Android release APK and an iOS compile for each app.
+3. **Publishing:**
+   - Each push to `master` updates the **[dev-build](https://github.com/Al-Durra/al-durra-mobile-apps/releases/tag/dev-build)** pre-release with signed APKs of both apps.
+   - Tag `vX.Y.Z` to create a release with the APK and the Play bundle (AAB).
+
+Docs:
+- [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md): the plan.
+- [docs/LOG.md](docs/LOG.md): what was built.
+- [docs/FLUTTER-APP-TECHNIQUE.md](docs/FLUTTER-APP-TECHNIQUE.md): coding conventions.

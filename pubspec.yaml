@@ -1,0 +1,12 @@
+name: durra_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.0
+workspace:
+  - packages/durra_core
+  - packages/durra_ui
+  - packages/durra_push
+  - apps/client
+  - apps/delivery
+dev_dependencies:
+  flutter_lints: ^6.0.0

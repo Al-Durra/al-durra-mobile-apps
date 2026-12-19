@@ -1,0 +1,378 @@
+{
+  "app": {
+    "badge": "DRIVER",
+    "tabs": {
+      "orders": "Orders",
+      "history": "History",
+      "cash": "Cash",
+      "profile": "Profile"
+    },
+    "common": {
+      "tapToSkip": "Tap to skip",
+      "items": {
+        "zero": "No items",
+        "one": "1 item",
+        "two": "2 items",
+        "few": "{} items",
+        "many": "{} items",
+        "other": "{} items"
+      },
+      "offline": "You're offline: steps need a connection",
+      "notFoundTitle": "Order not found",
+      "notFoundBody": "This order is no longer with you."
+    },
+    "auth": {
+      "eyebrow": "Drivers",
+      "title": "Sign in to deliver",
+      "body": "Use the phone number and password the store gave you.",
+      "phone": "Phone number",
+      "password": "Password",
+      "submit": "Sign in",
+      "noAccount": "Drivers can't sign up here. Ask the store for an account.",
+      "callStore": "Call the store",
+      "phoneRequired": "Enter your phone number.",
+      "passwordRequired": "Enter your password.",
+      "failed": "The phone number or password is wrong.",
+      "throttled": "Too many tries. Wait a minute and try again.",
+      "deactivated": "Your account was deactivated: contact the store.",
+      "demo": "Demo:"
+    },
+    "orders": {
+      "hello": "Hello, {name}",
+      "helloNoName": "Hello",
+      "today": "Your deliveries",
+      "active": "Active",
+      "toCollect": "To collect",
+      "outNow": "Out now",
+      "sections": {
+        "toPickUp": "To pick up",
+        "withMe": "With me",
+        "out": "Out for delivery",
+        "retry": "Needs a new try"
+      },
+      "emptyTitle": "No orders right now",
+      "emptyBody": "We'll notify you when an order is assigned to you.",
+      "cod": "Cash on delivery",
+      "card": "Card",
+      "paid": "Paid",
+      "photo": "Photo taken",
+      "removed": "This order was given to another driver."
+    },
+    "order": {
+      "toCollect": "Amount to collect",
+      "nothingToCollect": "Paid: nothing to collect",
+      "customer": "Customer",
+      "call": "Call",
+      "navigate": "Navigate",
+      "navigateWith": "Open directions in",
+      "googleMaps": "Google Maps",
+      "waze": "Waze",
+      "address": "Address",
+      "notes": "Delivery notes",
+      "noPin": "No map pin: directions use the address text.",
+      "items": "Items",
+      "sku": "SKU",
+      "placedAt": "Placed {date}",
+      "payment": "Payment",
+      "next": "Next step",
+      "waitingPack": "Waiting for the warehouse to pack it",
+      "waitingPackBody": "You can pick it up once it's packed. Pull to refresh.",
+      "statusNow": "Now: {status}"
+    },
+    "steps": {
+      "pickedUp": "Swipe to confirm pickup",
+      "out": "Swipe when you leave",
+      "delivered": "Swipe to confirm delivery",
+      "a11yPickedUp": "Confirm pickup",
+      "a11yOut": "Start delivery",
+      "a11yDelivered": "Confirm delivery",
+      "couldntDeliver": "Couldn't deliver",
+      "pickedUpDone": "Picked up. Swipe again when you leave.",
+      "outTitle": "On the way",
+      "outBody": "Drive safe. The customer can see you're on the way.",
+      "photoTitle": "Delivery photo",
+      "photoTake": "Take a photo",
+      "photoRetake": "Retake",
+      "photoUploading": "Uploading…",
+      "photoDone": "Photo uploaded",
+      "photoOptional": "Optional unless the store asks for one.",
+      "photoRequired": "The store needs a photo before you confirm delivery.",
+      "photoTooLarge": "The photo is over 8 MB. Take it again.",
+      "photoFailed": "The photo didn't upload. Try again."
+    },
+    "failed": {
+      "title": "Couldn't deliver",
+      "question": "What happened?",
+      "reasons": {
+        "no_answer": "No answer",
+        "wrong_address": "Wrong address",
+        "refused": "The customer refused it",
+        "reschedule": "The customer asked for another time",
+        "other": "Something else"
+      },
+      "reasonHints": {
+        "no_answer": "Nobody answered the door or the phone",
+        "wrong_address": "The address can't be found or is wrong",
+        "refused": "The customer didn't accept the order",
+        "reschedule": "Deliver it on another day",
+        "other": "Tell staff in the note"
+      },
+      "note": "Note for staff (optional)",
+      "noteHint": "Staff will read this",
+      "submit": "Report",
+      "pickReason": "Choose a reason first.",
+      "doneTitle": "Reported",
+      "doneBody": "Staff will decide the next step."
+    },
+    "delivered": {
+      "title": "Delivered",
+      "collected": "Collected",
+      "cardPaid": "Paid by card: nothing to collect",
+      "next": "Next order",
+      "back": "Back to orders"
+    },
+    "history": {
+      "title": "History",
+      "subtitle": "Orders you moved, newest first.",
+      "emptyTitle": "No deliveries yet",
+      "emptyBody": "Orders you deliver will show here.",
+      "cashCollected": "Cash collected",
+      "total": "Total"
+    },
+    "cash": {
+      "title": "Cash",
+      "held": "Cash you hold",
+      "heldBody": "Hand it to the store at the next settlement.",
+      "unsettled": "Not settled yet",
+      "noneHeld": "You hold no cash right now.",
+      "deliveredAt": "Delivered {date}",
+      "settlements": "Settlements",
+      "noSettlements": "No settlements yet.",
+      "due": "Due",
+      "received": "Received",
+      "difference": "Difference"
+    },
+    "profile": {
+      "title": "My account",
+      "settings": "Settings",
+      "language": "Language",
+      "languages": {
+        "ar": "العربية",
+        "en": "English"
+      },
+      "theme": "Appearance",
+      "themes": {
+        "system": "Match the phone",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "store": "The store",
+      "callStore": "Call the store",
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "version": "Version {version}",
+      "signOut": "Sign out",
+      "signOutConfirm": "Sign out of the driver app on this phone?",
+      "privacy": "Customer details stay on screen only. They're never saved on this phone."
+    },
+    "push": {
+      "assignedTitle": "New order assigned",
+      "assignedBody": "Order {reference} is on your list.",
+      "unassigned": "Order {reference} was taken off your list.",
+      "cancelledTitle": "Don't deliver this order",
+      "cancelledBody": "Order {reference} was cancelled. Bring it back to the store.",
+      "cancelledOk": "Understood",
+      "permissionTitle": "Hear about new orders at once",
+      "permissionBody": "Turn on notifications so we can tell you when an order is assigned to you, taken off your list or cancelled.",
+      "permissionAllow": "Turn on notifications",
+      "permissionLater": "Not now"
+    }
+  },
+  "ui": {
+    "retry": "Try again",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "loading": "Loading…",
+    "loadFailed": {
+      "title": "We couldn't load this"
+    },
+    "offline": "You're offline. Check your connection and try again.",
+    "phone": {
+      "country": "Country code",
+      "search": "Search countries or codes",
+      "empty": "No country matches.",
+      "invalid": "Enter a valid mobile number."
+    },
+    "update": {
+      "title": "A new version is ready",
+      "message": "This version of the app is no longer supported. Update to keep shopping.",
+      "action": "Update now",
+      "noStore": "The update will be in the store soon."
+    },
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "You're offline. Check your connection and try again.",
+    "cancelled": "The request was cancelled.",
+    "outcomeUnknown": "The connection dropped before we heard back. Check before trying again.",
+    "validation": "Check the highlighted fields.",
+    "throttled": "Too many attempts. Wait a minute and try again.",
+    "notFound": "We couldn't find what you were looking for.",
+    "auth": {
+      "unauthenticated": "Your session ended. Sign in again.",
+      "forbidden": "This account can't use this app."
+    },
+    "app": {
+      "updateRequired": "Update the app to continue."
+    },
+    "phone": {
+      "taken": "Another account uses this number. Sign in to it instead.",
+      "same": "This is already your number.",
+      "unverified": "Confirm a mobile number on your account first."
+    },
+    "code": {
+      "invalid": "That code is not correct. Check it and try again.",
+      "expired": "This code has expired. Ask for a new one.",
+      "throttled": "Too many codes. Try again in {seconds} seconds.",
+      "sendFailed": "We couldn't send the code. Try again in a moment."
+    },
+    "email": {
+      "taken": "An account already uses this email."
+    },
+    "social": {
+      "invalidToken": "We couldn't sign you in with that account. Try again.",
+      "unavailable": "This sign-in method isn't available right now.",
+      "linkedElsewhere": "That account is already linked to another Al Durra account."
+    },
+    "password": {
+      "alreadySet": "Your account already has a password."
+    },
+    "account": {
+      "reauthRequired": "Sign in again to confirm.",
+      "orderOpen": "You have an order in progress. You can delete your account once it's finished.",
+      "addressLimit": "You've reached the limit of saved addresses."
+    },
+    "guest": {
+      "tokenRequired": "Something went wrong with your cart. Restart the app and try again."
+    },
+    "review": {
+      "notReceived": "You can review a product after it's delivered to you.",
+      "locked": "Your review is already published and can't be changed."
+    },
+    "order": {
+      "transitionNotAllowed": "That status change isn't allowed any more. Refresh and try again."
+    },
+    "cart": {
+      "empty": "Your cart is empty.",
+      "unavailable": "This item is out of stock.",
+      "maxReached": "You can order up to {max} of this item.",
+      "promoInvalid": "That code is not valid.",
+      "promoMin": "This code needs a bigger order."
+    },
+    "checkout": {
+      "governorateUnavailable": "We don't deliver to that governorate right now. Choose another.",
+      "promoUnavailable": "The promo code is no longer available. It was removed from your cart.",
+      "stockChanged": "Stock changed for an item in your cart. Review your cart and try again."
+    },
+    "driver": {
+      "notAssigned": "This order was given to another driver. Pull to refresh."
+    },
+    "delivery": {
+      "photoRequired": "Take a photo of the delivery first.",
+      "photoNotAllowed": "You can add a photo only while the order is out for delivery."
+    }
+  },
+  "web": {
+    "brand": {
+      "name": "AL-DURRA",
+      "suffix": "ELECTRONICS",
+      "group": "AL-DURRA GROUP",
+      "tagline": "Technology worth your name",
+      "legal": "Al Durra Electronics — an Al Durra Group company"
+    },
+    "common": {
+      "currency": "EGP",
+      "productCount": "{count} products",
+      "breadcrumbHome": "Home",
+      "skipToContent": "Skip to content"
+    },
+    "order": {
+      "title": "Order details",
+      "success": "Your order is in",
+      "successBody": "Thank you. We will confirm the order and contact you before shipping.",
+      "reference": "Order number",
+      "tracking": "Shipment",
+      "trackingCode": "Tracking code",
+      "courier": "Courier",
+      "eta": "Expected delivery",
+      "destination": "Destination",
+      "items": "Items",
+      "qty": "Qty",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "shipping": "Shipping",
+      "total": "Total",
+      "free": "Free",
+      "payment": "Payment",
+      "address": "Delivery address",
+      "card": "Bank card",
+      "cod": "Cash on delivery",
+      "paid": "Paid online",
+      "payOnDelivery": "Paid in cash on delivery",
+      "continue": "Continue shopping",
+      "copy": "Copy tracking code",
+      "copied": "Code copied",
+      "trackNote": "You can follow this order from your account at any time.",
+      "trackShipment": "Track shipment",
+      "notFound": "We could not find this order",
+      "backHome": "Back to home",
+      "status": {
+        "placed": "Order received",
+        "confirmed": "Confirmed",
+        "packed": "Packed",
+        "picked_up": "Picked up",
+        "in_transit": "In transit",
+        "out_for_delivery": "Out for delivery",
+        "delivered": "Delivered",
+        "failed_attempt": "Failed delivery attempt",
+        "returned": "Returned",
+        "cancelled": "Cancelled"
+      },
+      "couriers": {
+        "aramex": "Aramex",
+        "bosta": "Bosta",
+        "mylerz": "Mylerz",
+        "r2s": "R2S"
+      },
+      "cancel": "Cancel order",
+      "cancelConfirm": "Cancel this order?",
+      "cancelled": "Your order was cancelled",
+      "cancelNotAllowed": "This order can no longer be cancelled.",
+      "whatsapp": "Contact us on WhatsApp",
+      "whatsappMessage": "Hello, I have a question about order {reference}.",
+      "transitionNotAllowed": "That status change is not allowed.",
+      "reviewItem": "Review this item",
+      "reorder": "Order again",
+      "reordered": "The items are back in your cart.",
+      "reorderedSome": "Added to your cart. Not available any more: {items}.",
+      "reorderNothing": "None of these items is available right now."
+    },
+    "paymentMethods": {
+      "cod": "Cash on delivery",
+      "card": "Card"
+    },
+    "phone": {
+      "country": "Country code",
+      "number": "Phone number",
+      "search": "Search countries or codes",
+      "empty": "No country matches."
+    },
+    "errors": {
+      "pageExpired": "The page was open for a while. Please try again.",
+      "tooManyRequests": "Too many attempts. Wait a minute and try again."
+    }
+  }
+}

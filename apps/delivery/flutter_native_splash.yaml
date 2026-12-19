@@ -1,0 +1,9 @@
+# The resting mark on night; the animated facet assembly (6.3 A) takes over from it.
+flutter_native_splash:
+  color: "#12100F"
+  image: assets/brand/splash.png
+  android_12:
+    color: "#12100F"
+    image: assets/brand/splash.png
+  fullscreen: false
+  web: false

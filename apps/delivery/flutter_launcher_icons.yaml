@@ -1,0 +1,9 @@
+# Rendered from the DurraMark by packages/durra_ui/test/tool/brand_assets_test.dart.
+flutter_launcher_icons:
+  image_path: assets/brand/icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: "#D9A441"
+  adaptive_icon_foreground: assets/brand/icon_foreground.png
+  min_sdk_android: 24

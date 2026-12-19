@@ -1,0 +1,202 @@
+# CI/CD for both apps (client + delivery).
+#
+#   every PR and push  → check (format, l10n parity, analyze, every test)
+#                       → Android release APK per app, iOS compile per app
+#   push to master     → publish both APKs to the rolling "dev-build" pre-release (when signing secrets exist)
+#   tag vX.Y.Z         → GitHub Release vX.Y.Z with APK + AAB per app
+#
+# Secrets (Settings → Secrets and variables → Actions). All optional; without them builds still run,
+# using env/example.json (fixtures) and producing unsigned artifacts that are not published.
+#   CLIENT_ENV_JSON / DELIVERY_ENV_JSON                 contents of env/<name>.json for the build
+#   CLIENT_KEYSTORE_BASE64 / DELIVERY_KEYSTORE_BASE64   base64 of the upload .jks
+#   CLIENT_KEYSTORE_PASSWORD / DELIVERY_KEYSTORE_PASSWORD
+#   CLIENT_KEY_ALIAS / DELIVERY_KEY_ALIAS
+#   CLIENT_KEY_PASSWORD / DELIVERY_KEY_PASSWORD
+
+name: CI/CD
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    # The durra_ui goldens were rendered on Apple silicon; Linux rasterises paths differently.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+          pub-cache: true
+      - run: bash tool/check.sh
+      - name: Keep golden diffs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: golden-failures
+          path: packages/durra_ui/test/failures/
+          if-no-files-found: ignore
+
+  android:
+    name: Android (${{ matrix.app }})
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: client
+            prefix: CLIENT
+          - app: delivery
+            prefix: DELIVERY
+    env:
+      ENV_JSON: ${{ secrets[format('{0}_ENV_JSON', matrix.prefix)] }}
+      KEYSTORE_BASE64: ${{ secrets[format('{0}_KEYSTORE_BASE64', matrix.prefix)] }}
+      KEYSTORE_PASSWORD: ${{ secrets[format('{0}_KEYSTORE_PASSWORD', matrix.prefix)] }}
+      KEY_ALIAS: ${{ secrets[format('{0}_KEY_ALIAS', matrix.prefix)] }}
+      KEY_PASSWORD: ${{ secrets[format('{0}_KEY_PASSWORD', matrix.prefix)] }}
+      IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+          pub-cache: true
+
+      - name: Environment
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          if [ -n "$ENV_JSON" ]; then printf '%s' "$ENV_JSON" > env/ci.json; else cp env/example.json env/ci.json; fi
+
+      - name: Signing
+        if: env.KEYSTORE_BASE64 != ''
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/upload.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - name: Version
+        id: version
+        run: |
+          # versionCode must grow with every build so updates install over the previous one.
+          echo "number=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          if [ "$IS_TAG" = "true" ]; then echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build APK
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          flutter build apk --release --dart-define-from-file=env/ci.json \
+            --obfuscate --split-debug-info=build/symbols \
+            --build-number=${{ steps.version.outputs.number }} \
+            ${{ steps.version.outputs.name && format('--build-name={0}', steps.version.outputs.name) || '' }}
+
+      - name: Build App Bundle (releases only)
+        if: env.IS_TAG == 'true'
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          flutter build appbundle --release --dart-define-from-file=env/ci.json \
+            --obfuscate --split-debug-info=build/symbols \
+            --build-number=${{ steps.version.outputs.number }} \
+            --build-name=${{ steps.version.outputs.name }}
+
+      - name: Collect
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/al-durra-${{ matrix.app }}.apk"
+          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
+            cp build/app/outputs/bundle/release/app-release.aab "dist/al-durra-${{ matrix.app }}.aab"
+          fi
+          tar -czf "dist/al-durra-${{ matrix.app }}-symbols.tar.gz" -C build symbols
+          rm -f android/key.properties "$RUNNER_TEMP/upload.jks" env/ci.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/dist/
+          retention-days: 30
+
+  ios:
+    name: iOS compile (${{ matrix.app }})
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [client, delivery]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+          pub-cache: true
+      - name: Build (no code signing)
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          cp env/example.json env/ci.json
+          flutter build ios --release --no-codesign --dart-define-from-file=env/ci.json
+
+  publish:
+    name: Publish
+    needs: [android, ios]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SIGNED: ${{ secrets.CLIENT_KEYSTORE_BASE64 != '' && secrets.DELIVERY_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: Skip unsigned builds
+        if: env.SIGNED != 'true'
+        run: echo "::notice::No signing secrets, so nothing is published. Unsigned APKs are in this run's artifacts."
+
+      - uses: actions/download-artifact@v8
+        if: env.SIGNED == 'true'
+        with:
+          pattern: android-*
+          path: dist
+          merge-multiple: true
+
+      - name: Dev build (master)
+        if: env.SIGNED == 'true' && github.ref == 'refs/heads/master'
+        run: |
+          gh release delete dev-build --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create dev-build dist/*.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Dev build #${{ github.run_number }}" \
+            --notes "Latest master build (${GITHUB_SHA::7}). Install the APK for the app you want; it updates the previous dev build in place."
+
+      - name: Release (tag)
+        if: env.SIGNED == 'true' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.apk dist/*.aab dist/*-symbols.tar.gz \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"

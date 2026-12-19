@@ -1,0 +1,28 @@
+name: durra_core
+description: "Al Durra shared core package."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.47.0'
+dependencies:
+  connectivity_plus: ^7.3.2
+  device_info_plus: ^13.0.0
+  dio: ^5.11.1
+  equatable: ^2.1.0
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  get_it: ^8.3.0
+  intl: ^0.20.3
+  material_ui: ^1.14.0
+  multiple_result: ^5.3.0
+  package_info_plus: ^10.2.2
+  phone_numbers_parser: ^9.2.6
+  shared_preferences: ^2.5.6
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.5

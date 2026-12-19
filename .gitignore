@@ -1,0 +1,29 @@
+# FVM
+.fvm/
+
+# Dart / Flutter
+.dart_tool/
+build/
+*.iml
+.idea/
+.vscode/*
+!.vscode/launch.json
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec_overrides.yaml
+coverage/
+
+# Secrets — never committed (technique §21)
+**/env/*.json
+!**/env/example.json
+**/android/key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+.env
+**/google-services.json
+**/GoogleService-Info.plist
+
+# macOS
+.DS_Store
