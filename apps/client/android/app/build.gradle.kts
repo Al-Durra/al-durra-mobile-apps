@@ -51,6 +51,12 @@ android {
         }
     }
 
+    lint {
+        // AGP 9.3's lintVital crashes inside its own Javadoc parser on CI (NoSuchMethodError,
+        // "a bug in lint"). It only scans the native shell; run `./gradlew lint` by hand instead.
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // Without key.properties the release is unsigned, so it can't be uploaded by mistake.
