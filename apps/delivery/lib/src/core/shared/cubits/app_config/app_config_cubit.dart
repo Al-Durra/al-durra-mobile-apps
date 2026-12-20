@@ -34,6 +34,9 @@ class AppConfigCubit extends Cubit<AppConfigState> {
     );
   }
 
+  /// Another server: its config replaces all of this one's.
+  void reset() => emit(const AppConfigState());
+
   /// Any 426, from any request (ConfigurationInterceptor).
   void requireUpdate(String? storeUrl) =>
       emit(state.copyWith(updateRequired: true, storeUrl: storeUrl ?? state.storeUrl));

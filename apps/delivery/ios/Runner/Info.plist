@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Take a photo of the delivery at the door.</string>
+		<string>Take a photo of the delivery at the door, or scan a QR code.</string>
 		<key>CFBundleLocalizations</key>
 		<array>
 			<string>ar</string>

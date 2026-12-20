@@ -27,6 +27,7 @@ import 'package:durra_client/src/features/orders/presentation/order_screen.dart'
 import 'package:durra_client/src/features/orders/presentation/orders_screen.dart';
 import 'package:durra_client/src/features/wishlist/cubit/wishlist_cubit.dart';
 import 'package:durra_core/durra_core.dart';
+import 'package:durra_server/durra_server.dart';
 import 'package:durra_ui/durra_ui.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/rendering.dart';
@@ -241,5 +242,34 @@ void main() {
     await _scene(tester, 'about_ar', () => const AboutScreen(), frames: 30);
     await _scene(tester, 'faq_en', () => const FaqScreen(), locale: 'en');
     await _scene(tester, 'contact_ar', () => const ContactScreen());
+    const server = 'https://babies-owns-round-helpful.example.com/api/v1';
+    ServerScreen serverScreen({String? current, bool lost = false}) => ServerScreen(
+      current: current,
+      configPath: '/config',
+      lost: lost,
+      onSkip: lost ? () {} : null,
+      onConnect: (_) async {},
+    );
+    await _scene(tester, 'server_first_ar', serverScreen);
+    await _scene(tester, 'server_lost_ar', () => serverScreen(current: server, lost: true));
+    await _scene(
+      tester,
+      'server_lost_en_dark',
+      () => serverScreen(current: server, lost: true),
+      locale: 'en',
+      dark: true,
+    );
+    await _scene(
+      tester,
+      'server_qr_ar',
+      () => const Scaffold(
+        body: Align(
+          alignment: Alignment.bottomCenter,
+          child: ServerQrSheet(address: server),
+        ),
+      ),
+    );
+    await _scene(tester, 'scan_ar', () => const Scaffold(backgroundColor: Colors.blueGrey, body: ScanOverlay()));
+    await _scene(tester, 'scan_denied_ar', () => const Scaffold(body: CameraProblem(denied: true)));
   }, skip: _out == null);
 }

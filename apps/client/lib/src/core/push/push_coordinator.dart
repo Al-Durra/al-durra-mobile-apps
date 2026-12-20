@@ -40,7 +40,7 @@ class PushCoordinator {
   PushMessage? _pending;
 
   Future<void> start() async {
-    if (!push.enabled) return;
+    if (!push.enabled || _subs.isNotEmpty) return; // once, even when the gate runs again
     try {
       await push.start();
     } on Object catch (e, s) {

@@ -7,7 +7,7 @@ The gate for every phase is `bash tool/check.sh`, which runs:
 - Arabic/English key parity;
 - `dart format`;
 - `flutter analyze` with zero issues;
-- the tests of `durra_core`, `durra_ui`, `durra_push`, `apps/client` and `apps/delivery`.
+- the tests of `durra_core`, `durra_ui`, `durra_push`, `durra_server`, `apps/client` and `apps/delivery`.
 
 ---
 
@@ -192,5 +192,16 @@ All free and maintained:
   - CI reads the keys from `CLIENT_*` and `DELIVERY_*` Actions secrets.
   - Without the secrets, builds still run but are unsigned and nothing is published.
 - **Environment:** builds use `env/example.json` (fixtures) unless a `CLIENT_ENV_JSON` or `DELIVERY_ENV_JSON` secret holds a real environment.
-  - Since 2026-12-19 both secrets point at a temporary tunnel to the backend, until the server has a domain. The address is kept out of the repository.
-  - To change the address: update `API_BASE_URL` in each app's `env/dev.json`, run `gh secret set CLIENT_ENV_JSON < apps/client/env/dev.json` (and the same for `DELIVERY_ENV_JSON`), then `gh workflow run ci.yml --ref master`. That publishes a new dev build without a commit.
+  - Since 2026-12-20 both secrets leave `API_BASE_URL` empty, so test builds ask for the server (see below).
+  - To change an environment without a commit: `gh secret set CLIENT_ENV_JSON < file.json` (and `DELIVERY_ENV_JSON`), then `gh workflow run ci.yml --ref master`.
+
+## Server address in test builds (2026-12-20)
+
+- **Why:** until the server has a domain it runs behind free tunnels whose address changes, and each change needed new APKs.
+- **What:** `packages/durra_server`, a screen to scan a QR code, paste or type the link, use the demo data, or show the current address as a QR code. Usage is in the root README.
+- **When it appears:** on first launch, when the saved server doesn't answer at launch, and from the settings.
+- **Checks:** the address must answer `/config` like the Al Durra API before the app switches. That request carries no token.
+- **Sign-in:** kept when one server address replaces another, because it's usually the same server behind a new link; a 401 ends it otherwise. So **scan only codes from the team**: the next requests send the sign-in token to that address. Moving to or from demo data signs out.
+- **Production:** `APP_ENV=prod` removes the screen and ignores any saved address. Set it, with the real `API_BASE_URL`, for store builds.
+- **Permissions:** the customer app now asks for the camera, only when scanning. Before a store release, drop `durra_server` from the app if the store questions that permission.
+- **Packages added:** `mobile_scanner` (camera; ML Kit on Android, Vision on iOS) and `qr` (drawing). Both are free.

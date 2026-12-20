@@ -67,7 +67,9 @@ class _AppListeners extends StatelessWidget {
       listeners: [
         BlocListener<SessionCubit, SessionState>(
           // Sign-in merges the guest's cart and wishlist on the server; sign-out starts fresh.
-          listenWhen: (a, b) => a.status != b.status && a.status != SessionStatus.unknown,
+          // `unknown` is the gate's business: launch, or a change of server.
+          listenWhen: (a, b) =>
+              a.status != b.status && a.status != SessionStatus.unknown && b.status != SessionStatus.unknown,
           listener: (context, _) {
             context.read<CartCubit>()
               ..reset()

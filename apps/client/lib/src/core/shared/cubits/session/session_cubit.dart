@@ -104,6 +104,18 @@ class SessionCubit extends Cubit<SessionState> {
     _clear().whenComplete(() => _handlingUnauthorized = false);
   }
 
+  /// Back to "not known yet", for the next server's [restore]. The saved
+  /// sign-in goes too when [forget].
+  Future<void> leaveServer({required bool forget}) async {
+    if (forget) {
+      await SecureStorage.delete(ConstantManager.tokenKey);
+      await SecureStorage.delete(ConstantManager.guestTokenKey);
+    }
+    _guestToken = null;
+    _network.removeToken();
+    emit(const SessionState());
+  }
+
   Future<void> _clear() async {
     await SecureStorage.delete(ConstantManager.tokenKey);
     _network.removeToken();

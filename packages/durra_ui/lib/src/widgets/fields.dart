@@ -81,7 +81,19 @@ class DurraField extends StatelessWidget {
       style: text.bodyMedium,
       decoration: InputDecoration(
         hintText: hint,
-        errorText: errorText,
+        errorText: ltr ? null : errorText,
+        // The message reads in the app's direction, not the field's.
+        error: ltr && errorText != null
+            ? SizedBox(
+                width: double.infinity,
+                child: Text(
+                  errorText!,
+                  textDirection: Directionality.of(context),
+                  maxLines: 3,
+                  style: text.bodySmall!.copyWith(color: colors.danger),
+                ),
+              )
+            : null,
         errorMaxLines: 3,
         suffixIcon: suffix,
         counterText: maxLength != null && maxLines > 1 ? null : '',

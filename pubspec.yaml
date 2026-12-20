@@ -6,6 +6,7 @@ workspace:
   - packages/durra_core
   - packages/durra_ui
   - packages/durra_push
+  - packages/durra_server
   - apps/client
   - apps/delivery
 dev_dependencies:

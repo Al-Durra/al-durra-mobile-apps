@@ -13,6 +13,7 @@ Shared code lives in [packages/](packages):
 - `durra_core`: API, errors and storage.
 - `durra_ui`: theme, components and brand animations.
 - `durra_push`: notifications.
+- `durra_server`: the server address screen of test builds (link or QR code).
 
 ## Start
 
@@ -34,6 +35,17 @@ cd apps/client && cp env/example.json env/dev.json && fvm flutter run --dart-def
 3. **Publishing:**
    - Each push to `master` updates the **[dev-build](https://github.com/Al-Durra/al-durra-mobile-apps/releases/tag/dev-build)** pre-release with signed APKs of both apps.
    - Tag `vX.Y.Z` to create a release with the APK and the Play bundle (AAB).
+
+## Connecting a test build to a server
+
+The server's address changes often, so it isn't built into the app. A test build asks for it the first time it opens, and again at launch if the saved server no longer answers.
+
+- **Scan:** any QR code that contains the server's link works.
+- **Paste or type:** `https://name.trycloudflare.com` is enough; the app adds `/api/v1`.
+- **Share:** once one phone is connected, *Server → Show as QR code* lets the next phone scan it.
+- **Change it later:** *Account → Server* in the customer app; *Profile → Server* or the sign-in screen in the driver app.
+
+Use an `https` link: the downloadable APKs refuse plain `http`. Builds with `APP_ENV=prod` have no such screen and always use `API_BASE_URL`.
 
 Docs:
 - [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md): the plan.

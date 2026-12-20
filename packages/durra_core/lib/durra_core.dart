@@ -21,6 +21,8 @@ export 'src/network/dio_service.dart';
 export 'src/network/fixture_service.dart';
 export 'src/network/network_request.dart';
 export 'src/network/network_service.dart';
+export 'src/network/server_address.dart';
+export 'src/network/server_check.dart';
 export 'src/shared/base_repository.dart';
 export 'src/shared/base_state.dart';
 export 'src/shared/money.dart';

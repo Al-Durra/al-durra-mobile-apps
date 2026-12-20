@@ -67,7 +67,9 @@ class AppListeners extends StatelessWidget {
     return MultiBlocListener(
       listeners: [
         BlocListener<SessionCubit, SessionState>(
-          listenWhen: (a, b) => a.status != b.status && a.status != SessionStatus.unknown,
+          // `unknown` is the gate's business: launch, or a change of server.
+          listenWhen: (a, b) =>
+              a.status != b.status && a.status != SessionStatus.unknown && b.status != SessionStatus.unknown,
           listener: (context, state) {
             final orders = context.read<ActiveOrdersCubit>()..clear();
             if (state.isSignedIn) {

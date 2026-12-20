@@ -1,8 +1,11 @@
+import 'dart:async';
+
+import 'package:durra_core/durra_core.dart';
 import 'package:durra_ui/durra_ui.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../config/env/app_env.dart';
 import '../config/language/locale_keys.g.dart';
 import '../core/di/service_locator.dart';
 import '../core/push/push_coordinator.dart';
@@ -11,6 +14,7 @@ import '../core/shared/cubits/session/session_cubit.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/orders/cubit/active_orders_cubit.dart';
 import 'main_shell.dart';
+import 'server_setup_screen.dart';
 import 'update_screen.dart';
 
 /// Splash (6.3 A, driver variant) while the config and the saved session
@@ -27,6 +31,9 @@ class _AppGateState extends State<AppGate> {
   bool _played = false;
   bool _left = false;
 
+  /// Test builds: no address yet, or nothing answers at the saved one.
+  bool _noServer = false;
+
   @override
   void initState() {
     super.initState();
@@ -34,15 +41,22 @@ class _AppGateState extends State<AppGate> {
   }
 
   Future<void> _bootstrap() async {
-    final config = context.read<AppConfigCubit>();
-    final session = context.read<SessionCubit>();
-    final orders = context.read<ActiveOrdersCubit>();
-    await Future.wait([config.load(), session.restore()]);
-    await getIt<PushCoordinator>().start();
-    // The list loads behind the splash, so the home opens full.
-    if (session.isSignedIn) await orders.load();
+    if (serverAddress.isEmpty) {
+      _noServer = !AppEnv.isProd;
+    } else {
+      final config = getIt<AppConfigCubit>();
+      await Future.wait([config.load(), getIt<SessionCubit>().restore()]);
+      _noServer = !AppEnv.isProd && !isDemo && config.state.status.isError;
+      if (!_noServer) await _prepare();
+    }
     _ready = true;
     _leave();
+  }
+
+  static Future<void> _prepare() async {
+    await getIt<PushCoordinator>().start();
+    // The list loads behind the splash, so the home opens full.
+    if (getIt<SessionCubit>().isSignedIn) await getIt<ActiveOrdersCubit>().load();
   }
 
   void _onPlayed() {
@@ -53,8 +67,22 @@ class _AppGateState extends State<AppGate> {
   void _leave() {
     if (!mounted || !_ready || !_played || _left) return;
     _left = true;
-    final config = context.read<AppConfigCubit>().state;
-    final signedIn = context.read<SessionCubit>().isSignedIn;
+    if (_noServer) {
+      final lost = serverAddress.isNotEmpty;
+      Go.fadeOffAll(ServerSetupScreen(lost: lost, onSkip: lost ? _openWithoutServer : null));
+      return;
+    }
+    _open();
+  }
+
+  static void _openWithoutServer() {
+    unawaited(_prepare());
+    _open();
+  }
+
+  static void _open() {
+    final config = getIt<AppConfigCubit>().state;
+    final signedIn = getIt<SessionCubit>().isSignedIn;
     Go.fadeOffAll(
       config.updateRequired
           ? UpdateScreen(storeUrl: config.storeUrl)

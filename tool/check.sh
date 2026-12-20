@@ -13,6 +13,6 @@ flutter pub get
 dart run tool/l10n_check.dart
 dart format --output=none --set-exit-if-changed packages apps/client/lib apps/client/test apps/delivery/lib apps/delivery/test tool
 flutter analyze packages apps
-for member in packages/durra_core packages/durra_ui packages/durra_push apps/client apps/delivery; do
+for member in packages/durra_core packages/durra_ui packages/durra_push packages/durra_server apps/client apps/delivery; do
   (cd "$member" && flutter test)
 done

@@ -5,8 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/main_shell.dart';
+import '../../../app/server_setup_screen.dart';
 import '../../../config/env/app_env.dart';
 import '../../../config/language/locale_keys.g.dart';
+import '../../../core/di/service_locator.dart';
 import '../../../core/fixtures/driver_fixtures.dart';
 import '../../../core/helpers/external_links.dart';
 import '../../../core/shared/cubits/app_config/app_config_cubit.dart';
@@ -163,7 +165,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             busy: _busy,
                             onPressed: _submit,
                           ),
-                          if (AppEnv.useFixtures) ...[
+                          if (isDemo) ...[
                             const SizedBox(height: 12),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -206,6 +208,15 @@ class _SignInScreenState extends State<SignInScreen> {
                               ],
                             ),
                           ),
+                          if (!AppEnv.isProd) ...[
+                            const SizedBox(height: 12),
+                            DurraButton(
+                              label: LocaleKeys.app_server_title.tr(),
+                              icon: LucideIcons.server,
+                              variant: DurraButtonVariant.ghost,
+                              onPressed: _busy ? null : () => Go.to(const ServerSetupScreen()),
+                            ),
+                          ],
                         ],
                       ),
                     ),

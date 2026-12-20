@@ -20,7 +20,7 @@ fvm flutter run --dart-define-from-file=env/dev.json
 
 | Key | Meaning |
 |---|---|
-| `API_BASE_URL` | `fixtures` runs on the built-in driver API (seven seeded orders, history, cash). Otherwise, the API root **including** `/api/v1`. |
+| `API_BASE_URL` | `fixtures` runs on the built-in driver API (seven seeded orders, history, cash). Otherwise, the API root **including** `/api/v1`. Empty: a release build asks on first launch, a debug build uses `fixtures`. An address picked on the Server screen wins over this one, except when `APP_ENV` is `prod`. |
 | `FIREBASE_ENABLED` | `false` turns push off. `true` needs the Firebase files (see the client README; same steps). |
 
 **Fixtures demo driver:** `01112345678` / `password`. Five wrong passwords trigger the throttle error.

@@ -18,6 +18,8 @@ dependencies:
     path: ../../packages/durra_ui
   durra_push:
     path: ../../packages/durra_push
+  durra_server:
+    path: ../../packages/durra_server
   flutter_bloc: ^9.1.4
   equatable: ^2.1.0
   get_it: ^8.3.0

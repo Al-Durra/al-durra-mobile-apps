@@ -17,7 +17,7 @@ fvm flutter run --dart-define-from-file=env/dev.json
 
 | Key | Meaning |
 |---|---|
-| `API_BASE_URL` | `fixtures` runs on the built-in in-memory API (no backend needed). Otherwise, the API root **including** `/api/v1`, e.g. `http://192.168.1.10:8000/api/v1` for a local backend (http is allowed in debug builds only). |
+| `API_BASE_URL` | `fixtures` runs on the built-in in-memory API (no backend needed). Otherwise, the API root **including** `/api/v1`, e.g. `http://192.168.1.10:8000/api/v1` for a local backend (http is allowed in debug builds only). Empty: a release build asks on first launch, a debug build uses `fixtures`. An address picked on the Server screen wins over this one, except when `APP_ENV` is `prod`. |
 | `WEBSITE_URL` | The public website (default `https://aldurra.eg`). Reserved for web links; nothing reads it yet. |
 | `FIREBASE_ENABLED` | `false` turns push off and the app works fully. `true` needs the Firebase files below. |
 | `MAPS_ENABLED` | `false` hides the address pin. Addresses without a pin still work. |

@@ -4,6 +4,8 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/server_setup_screen.dart';
+import '../../config/env/app_env.dart';
 import '../../config/language/locale_keys.g.dart';
 import '../../core/di/service_locator.dart';
 import '../../core/helpers/external_links.dart';
@@ -167,6 +169,13 @@ class ProfileScreen extends StatelessWidget {
                   value: themeLabel(settings.themeMode),
                   onTap: () => _pickTheme(context),
                 ),
+                if (!AppEnv.isProd)
+                  MenuRow(
+                    icon: LucideIcons.server,
+                    label: LocaleKeys.app_server_title.tr(),
+                    value: isDemo ? LocaleKeys.app_server_demoValue.tr() : ServerAddress.host(serverAddress),
+                    onTap: () => Go.to(const ServerSetupScreen()),
+                  ),
               ],
             ),
           ),
@@ -295,7 +304,15 @@ class MenuRow extends StatelessWidget {
                 ),
               ),
               if (value != null) ...[
-                Text(value!, style: text.bodySmall!.copyWith(color: colors.mutedText)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 170),
+                  child: Text(
+                    value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall!.copyWith(color: colors.mutedText),
+                  ),
+                ),
                 const SizedBox(width: 6),
               ],
               Icon(LucideIcons.chevronRight, size: 18, color: colors.mutedText).mirrored(context),
