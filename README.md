@@ -51,3 +51,4 @@ Docs:
 - [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md): the plan.
 - [docs/LOG.md](docs/LOG.md): what was built.
 - [docs/FLUTTER-APP-TECHNIQUE.md](docs/FLUTTER-APP-TECHNIQUE.md): coding conventions.
+- [docs/flutter-new-app/](docs/flutter-new-app/SKILL.md): the playbook for starting a new Flutter app (kickoff questions, brand, splash and motion, responsive, platform config, security, performance, CI/CD). A copy of the `flutter-new-app` Claude Code skill.
