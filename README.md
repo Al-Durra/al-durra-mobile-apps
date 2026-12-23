@@ -51,4 +51,3 @@ Docs:
 - [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md): the plan.
 - [docs/LOG.md](docs/LOG.md): what was built.
 - [docs/FLUTTER-APP-TECHNIQUE.md](docs/FLUTTER-APP-TECHNIQUE.md): coding conventions.
-- [claude-skills/](claude-skills/SKILL.md): Claude Code skill + commands for any Flutter app. Install with `bash claude-skills/install.sh`, then use `/flutter-new` (new app end to end), `/flutter-upgrade` (bring the current project to the standard), or one part: `/flutter-brand`, `/flutter-splash`, `/flutter-loading`, `/flutter-responsive`, `/flutter-platform`, `/flutter-security`, `/flutter-performance`, `/flutter-cicd`, `/flutter-feature`, `/flutter-check`. `techs.md` holds all the techniques.
