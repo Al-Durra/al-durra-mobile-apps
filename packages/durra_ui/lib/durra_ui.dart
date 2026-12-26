@@ -33,6 +33,7 @@ export 'src/widgets/durra_refresh.dart';
 export 'src/widgets/fields.dart';
 export 'src/widgets/message_utils.dart';
 export 'src/widgets/price_text.dart';
+export 'src/widgets/qr_code_view.dart';
 export 'src/widgets/section_heading.dart';
 export 'src/widgets/sheets.dart';
 export 'src/widgets/skeletons.dart';

@@ -4,7 +4,6 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'qr_code_view.dart';
 import 'scan_screen.dart';
 import 'server_keys.dart';
 

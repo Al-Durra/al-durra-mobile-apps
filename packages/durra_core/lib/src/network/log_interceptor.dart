@@ -26,6 +26,8 @@ class LoggerInterceptor extends Interceptor {
     'verification_token',
     'id_token',
     'device_token',
+    'challenge_token',
+    'recovery_code',
   };
 
   @override

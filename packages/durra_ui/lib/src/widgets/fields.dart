@@ -17,6 +17,7 @@ class DurraField extends StatelessWidget {
     required this.label,
     this.controller,
     this.hint,
+    this.helper,
     this.errorText,
     this.keyboardType,
     this.textInputAction,
@@ -38,6 +39,9 @@ class DurraField extends StatelessWidget {
   final String label;
   final TextEditingController? controller;
   final String? hint;
+
+  /// Under the field, where a sentence has room to wrap.
+  final String? helper;
   final String? errorText;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -121,6 +125,10 @@ class DurraField extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         field,
+        if (helper != null && errorText == null) ...[
+          const SizedBox(height: 6),
+          Text(helper!, style: text.labelSmall!.copyWith(height: 1.5)),
+        ],
       ],
     );
   }
@@ -378,6 +386,7 @@ class CodeInput extends StatefulWidget {
     this.errorText,
     this.enabled = true,
     this.autofocus = true,
+    this.pasteLabel,
   });
 
   final TextEditingController controller;
@@ -386,6 +395,9 @@ class CodeInput extends StatefulWidget {
   final String? errorText;
   final bool enabled;
   final bool autofocus;
+
+  /// Shows a paste button: the boxes have no text selection of their own.
+  final String? pasteLabel;
 
   @override
   State<CodeInput> createState() => _CodeInputState();
@@ -415,6 +427,12 @@ class _CodeInputState extends State<CodeInput> with SingleTickerProviderStateMix
     setState(() {});
     final value = widget.controller.text;
     if (value.length == widget.length) widget.onCompleted?.call(value);
+  }
+
+  Future<void> _paste() async {
+    final copied = await Clipboard.getData(Clipboard.kTextPlain);
+    final digits = normaliseDigits(copied?.text ?? '').replaceAll(RegExp('[^0-9]'), '');
+    if (mounted && digits.length == widget.length) widget.controller.text = digits;
   }
 
   @override
@@ -492,6 +510,14 @@ class _CodeInputState extends State<CodeInput> with SingleTickerProviderStateMix
             error,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall!.copyWith(color: colors.danger),
+          ),
+        ],
+        if (widget.pasteLabel != null) ...[
+          const SizedBox(height: 6),
+          TextButton.icon(
+            onPressed: widget.enabled ? _paste : null,
+            icon: const Icon(Icons.content_paste_rounded, size: 16),
+            label: Text(widget.pasteLabel!),
           ),
         ],
       ],

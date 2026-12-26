@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:durra_client/src/config/res/constants_manager.dart';
 import 'package:durra_client/src/core/di/service_locator.dart';
 import 'package:durra_client/src/core/shared/cubits/session/session_cubit.dart';
+import 'package:durra_client/src/core/shared/models/user_model.dart';
 import 'package:durra_client/src/features/auth/data/repositories/auth_repository.dart';
 import 'package:durra_core/durra_core.dart';
 import 'package:durra_server/durra_server.dart';
@@ -26,7 +27,7 @@ void main() {
 
   Future<void> signIn() async {
     final session = await AuthRepository().login(login: '+201001234567', password: 'password');
-    await getIt<SessionCubit>().signedIn(session.tryGetSuccess()!);
+    await getIt<SessionCubit>().signedIn(session.tryGetSuccess()! as AuthSession);
   }
 
   const first = 'https://first.trycloudflare.com/api/v1';

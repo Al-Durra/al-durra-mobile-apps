@@ -2,6 +2,7 @@
 import 'package:durra_client/src/core/di/service_locator.dart';
 import 'package:durra_client/src/core/push/push_coordinator.dart';
 import 'package:durra_client/src/core/shared/cubits/session/session_cubit.dart';
+import 'package:durra_client/src/core/shared/models/user_model.dart';
 import 'package:durra_client/src/features/auth/data/repositories/auth_repository.dart';
 import 'package:durra_core/durra_core.dart';
 import 'package:durra_push/durra_push.dart';
@@ -45,7 +46,7 @@ void main() {
     expect(devices.tokens, isEmpty);
 
     final session = await AuthRepository().login(login: '+201001234567', password: 'password');
-    await getIt<SessionCubit>().signedIn(session.tryGetSuccess()!);
+    await getIt<SessionCubit>().signedIn(session.tryGetSuccess()! as AuthSession);
     await pumpEventQueue();
     expect(devices.tokens, ['fake-fcm-token']);
 

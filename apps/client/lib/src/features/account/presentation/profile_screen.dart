@@ -1,3 +1,4 @@
+import 'package:durra_core/durra_core.dart';
 import 'package:durra_ui/durra_ui.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,9 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../config/language/locale_keys.g.dart';
 import '../../../core/helpers/field_errors.dart';
+import '../../../core/helpers/identity_proof.dart';
 import '../../../core/shared/cubits/session/session_cubit.dart';
 import '../../../core/shared/models/user_model.dart';
 import '../data/account_repository.dart';
+import 'identity_field.dart';
 import 'phone_screen.dart';
 
 /// Account details (account/profile.tsx): the name, the email (a new one
@@ -24,6 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _nameError;
   bool _saving = false;
   bool _resending = false;
+  bool _cancelling = false;
 
   @override
   void dispose() {
@@ -67,6 +71,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _resending = false);
     result.when(
       (_) => MessageUtils.showSnackBar(LocaleKeys.web_auth_verificationSentToast, type: MessageType.success),
+      MessageUtils.showFailure,
+    );
+  }
+
+  /// Drops the new address: the current one stays.
+  Future<void> _cancelPending() async {
+    final session = context.read<SessionCubit>();
+    setState(() => _cancelling = true);
+    final result = await AccountRepository().cancelPendingEmail();
+    if (result.isSuccess()) await session.refreshUser();
+    if (!mounted) return;
+    setState(() => _cancelling = false);
+    result.when(
+      (_) => MessageUtils.showSnackBar(LocaleKeys.app_account_emailPendingCancelled, type: MessageType.success),
       MessageUtils.showFailure,
     );
   }
@@ -144,12 +162,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           LocaleKeys.web_account_emailPending.tr(namedArgs: {'email': user.pendingEmail!}),
                           style: text.bodySmall!.copyWith(color: colors.heading),
                         ),
-                        TextButton(
-                          style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact),
-                          onPressed: _resending ? null : _resend,
-                          child: _resending
-                              ? const ButtonSpinner(size: 14)
-                              : Text(LocaleKeys.web_account_verifyResend.tr()),
+                        Wrap(
+                          spacing: 16,
+                          children: [
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              onPressed: _resending || _cancelling ? null : _resend,
+                              child: _resending
+                                  ? const ButtonSpinner(size: 14)
+                                  : Text(LocaleKeys.web_account_verifyResend.tr()),
+                            ),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                visualDensity: VisualDensity.compact,
+                                foregroundColor: colors.danger,
+                              ),
+                              onPressed: _resending || _cancelling ? null : _cancelPending,
+                              child: _cancelling
+                                  ? const ButtonSpinner(size: 14)
+                                  : Text(LocaleKeys.web_account_cancel.tr()),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -251,7 +288,8 @@ class _ValueRow extends StatelessWidget {
   }
 }
 
-/// A new email: it waits in `pendingEmail` until the customer opens the link.
+/// A new email, confirmed with the password: it waits in `pendingEmail` until
+/// the customer opens the link.
 class _EmailSheet extends StatefulWidget {
   const _EmailSheet();
 
@@ -264,24 +302,32 @@ class _EmailSheet extends StatefulWidget {
 
 class _EmailSheetState extends State<_EmailSheet> {
   final _email = TextEditingController();
+  final _password = TextEditingController();
   String? _error;
+  String? _passwordError;
+  Failure? _failure;
   bool _busy = false;
 
   @override
   void dispose() {
     _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
   Future<void> _send() async {
     final email = _email.text.trim();
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      setState(() => _error = LocaleKeys.web_checkout_errors_email.tr());
-      return;
-    }
+    final valid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+    final passwordError = IdentityField.check(_password);
+    setState(() {
+      _error = valid ? null : LocaleKeys.web_checkout_errors_email.tr();
+      _passwordError = passwordError;
+      _failure = null;
+    });
+    if (!valid || passwordError != null) return;
     final session = context.read<SessionCubit>();
     setState(() => _busy = true);
-    final result = await AccountRepository().changeEmail(email);
+    final result = await AccountRepository().changeEmail(email, proof: IdentityProof.password(_password.text));
     if (!mounted) return;
     setState(() => _busy = false);
     result.when(
@@ -290,18 +336,30 @@ class _EmailSheetState extends State<_EmailSheet> {
         MessageUtils.showSnackBar(LocaleKeys.web_auth_verificationSentToast, type: MessageType.success);
         Navigator.pop(context);
       },
-      (failure) => setState(
-        () =>
-            _error = fieldMessage(failure, 'email', namespace: 'web.checkout.errors') ?? MessageUtils.resolve(failure),
-      ),
+      (failure) => setState(() {
+        _failure = failure;
+        _error = failure.fieldError('current_password') != null
+            ? null
+            : fieldMessage(failure, 'email', namespace: 'web.checkout.errors') ?? MessageUtils.resolve(failure);
+      }),
     );
   }
 
   @override
-  Widget build(BuildContext context) => SheetScaffold(
+  Widget build(BuildContext context) {
+    final user = context.select<SessionCubit, UserModel?>((c) => c.state.user);
+    return user == null ? const SizedBox.shrink() : _sheet(context, user);
+  }
+
+  Widget _sheet(BuildContext context, UserModel user) => SheetScaffold(
     title: LocaleKeys.web_account_newEmail.tr(),
     busy: _busy,
-    footer: DurraButton(label: LocaleKeys.web_account_emailSend.tr(), expand: true, busy: _busy, onPressed: _send),
+    footer: DurraButton(
+      label: LocaleKeys.web_account_emailSend.tr(),
+      expand: true,
+      busy: _busy,
+      onPressed: user.confirmsWithPassword ? _send : null,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -318,11 +376,20 @@ class _EmailSheetState extends State<_EmailSheet> {
           autofillHints: const [AutofillHints.email],
           errorText: _error,
           enabled: !_busy,
-          textInputAction: TextInputAction.send,
-          onSubmitted: (_) => _send(),
+          textInputAction: TextInputAction.next,
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },
+        ),
+        const SizedBox(height: 14),
+        IdentityField(
+          user: user,
+          controller: _password,
+          failure: _failure,
+          error: _passwordError,
+          hint: LocaleKeys.web_account_confirmPasswordHint.tr(),
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => _send(),
         ),
       ],
     ),

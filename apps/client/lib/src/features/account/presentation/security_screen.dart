@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/shell_tabs.dart';
 import '../../../config/language/locale_keys.g.dart';
 import '../../../core/helpers/field_errors.dart';
+import '../../../core/helpers/identity_proof.dart';
+import '../../../core/helpers/two_factor_message.dart';
 import '../../../core/shared/cubits/session/session_cubit.dart';
 import '../../../core/shared/models/user_model.dart';
 import '../../auth/cubit/auth_cubit.dart';
@@ -16,6 +18,7 @@ import '../../auth/data/repositories/auth_repository.dart';
 import '../../auth/presentation/verify_code_screen.dart';
 import '../data/account_repository.dart';
 import 'phone_screen.dart';
+import 'two_factor_settings_screen.dart';
 
 /// Password and sign-in (account/security.tsx): how the customer signs in,
 /// the password (change it, or set a first one with a code), and deleting
@@ -100,9 +103,14 @@ class SecurityScreen extends StatelessWidget {
                     ),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 12),
           Reveal(
             delay: AppMotion.stagger(2),
+            child: _TwoFactorPanel(user: user),
+          ),
+          const SizedBox(height: 28),
+          Reveal(
+            delay: AppMotion.stagger(3),
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -129,6 +137,52 @@ class SecurityScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Two-factor login: on or off, and how many recovery codes are left (website two-factor-card.tsx).
+class _TwoFactorPanel extends StatelessWidget {
+  const _TwoFactorPanel({required this.user});
+
+  final UserModel user;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final text = Theme.of(context).textTheme;
+    final on = user.twoFactorEnabled;
+    return _Panel(
+      title: LocaleKeys.web_account_twoFactorTitle.tr(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DurraBadge(
+            on ? LocaleKeys.web_account_twoFactorOn.tr() : LocaleKeys.web_account_twoFactorOff.tr(),
+            tone: on ? BadgeTone.success : BadgeTone.neutral,
+            icon: on ? LucideIcons.shieldCheck : LucideIcons.shield,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            on
+                ? LocaleKeys.app_account_recoveryLeft.plural(user.recoveryCodesLeft)
+                : LocaleKeys.web_account_twoFactorBody.tr(),
+            style: text.bodySmall!.copyWith(height: 1.6),
+          ),
+          if (user.recoveryCodesLow)
+            Text(
+              LocaleKeys.web_account_recoveryLow.tr(),
+              style: text.bodySmall!.copyWith(height: 1.6, color: colors.danger),
+            ),
+          const SizedBox(height: 12),
+          DurraButton(
+            label: on ? LocaleKeys.web_account_twoFactorManage.tr() : LocaleKeys.web_account_twoFactorSetUp.tr(),
+            icon: LucideIcons.shieldCheck,
+            variant: DurraButtonVariant.outline,
+            onPressed: () => Go.to(const TwoFactorSettingsScreen()),
           ),
         ],
       ),
@@ -206,7 +260,7 @@ class _PasswordSheetState extends State<_PasswordSheet> {
       (_) {
         Haptics.confirmed();
         MessageUtils.showSnackBar(
-          '${LocaleKeys.web_account_passwordSaved.tr()} · ${LocaleKeys.app_auth_signedOutEverywhere.tr()}',
+          '${LocaleKeys.web_account_passwordSaved.tr()} · ${LocaleKeys.app_account_signedOutOthers.tr()}',
           type: MessageType.success,
         );
         Navigator.pop(context);
@@ -297,7 +351,10 @@ class _FirstPasswordViewState extends State<_FirstPasswordView> {
     result.when((_) {
       Haptics.confirmed();
       unawaited(session.refreshUser());
-      MessageUtils.showSnackBar(LocaleKeys.app_account_passwordSet, type: MessageType.success);
+      MessageUtils.showSnackBar(
+        '${LocaleKeys.app_account_passwordSet.tr()} · ${LocaleKeys.app_account_signedOutOthers.tr()}',
+        type: MessageType.success,
+      );
       Navigator.of(context)
         ..pop()
         ..pop();
@@ -356,7 +413,9 @@ class _FirstPasswordViewState extends State<_FirstPasswordView> {
 }
 
 /// Delete the account (account/delete.tsx): the password, or a code to the
-/// phone when there is none. `account.orderOpen` while an order is moving.
+/// phone when there is none, and a two-factor code when that's on.
+/// `account.orderOpen` while an order is moving, `account.recentChange` soon
+/// after the email or phone was replaced.
 class DeleteAccountScreen extends StatelessWidget {
   const DeleteAccountScreen({super.key});
 
@@ -373,16 +432,36 @@ class _DeleteView extends StatefulWidget {
 
 class _DeleteViewState extends State<_DeleteView> {
   final _password = TextEditingController();
+  final _factor = TextEditingController();
   Failure? _failure;
+  String? _factorError;
   bool _busy = false;
+
+  /// From the phone's code. A wrong two-factor code doesn't use it up.
+  String? _token;
 
   @override
   void dispose() {
     _password.dispose();
+    _factor.dispose();
     super.dispose();
   }
 
-  Future<void> _delete({String? password, String? token}) async {
+  void _start(UserModel user) {
+    final missing = user.twoFactorEnabled && _factor.text.trim().isEmpty;
+    setState(() => _factorError = missing ? LocaleKeys.errors_twoFactor_required.tr() : null);
+    if (missing) return;
+    if (user.hasPassword) {
+      _delete(password: _password.text);
+    } else if (_token != null) {
+      _delete(token: _token);
+    } else {
+      context.read<AuthCubit>().sendCode(purpose: CodePurpose.deleteAccount);
+    }
+  }
+
+  /// [onCodeScreen]: the phone's code was just checked, on its own screen above this one.
+  Future<void> _delete({String? password, String? token, bool onCodeScreen = false}) async {
     final sure = await confirmAction(
       context,
       title: LocaleKeys.web_account_deleteConfirmQuestion.tr(),
@@ -396,7 +475,12 @@ class _DeleteViewState extends State<_DeleteView> {
       _busy = true;
       _failure = null;
     });
-    final result = await AccountRepository().deleteAccount(password: password, verificationToken: token);
+    final factor = _factor.text.trim();
+    final result = await AccountRepository().deleteAccount(
+      password: password,
+      verificationToken: token,
+      factor: session.state.user!.twoFactorEnabled ? SecondFactor.parse(factor) : null,
+    );
     if (!mounted) return;
     setState(() => _busy = false);
     await result.when(
@@ -407,9 +491,15 @@ class _DeleteViewState extends State<_DeleteView> {
         Go.popToFirst();
       },
       (failure) async {
-        setState(() => _failure = failure);
-        if (failure.fieldErrors.isEmpty) MessageUtils.showFailure(failure);
-        if (token != null && mounted) Navigator.of(context).pop(); // leave the code screen
+        final aboutFactor = twoFactorMessage(failure);
+        setState(() {
+          _failure = failure;
+          _factorError = aboutFactor;
+          _token = aboutFactor != null ? token : null;
+        });
+        if (failure.hasCode('twoFactor.notEnabled')) await session.refreshUser();
+        if (failure.fieldErrors.isEmpty && aboutFactor == null) MessageUtils.showFailure(failure);
+        if (onCodeScreen && mounted) Navigator.of(context).pop();
       },
     );
   }
@@ -428,7 +518,7 @@ class _DeleteViewState extends State<_DeleteView> {
             context,
             phone: user.phoneE164 ?? '',
             purpose: CodePurpose.deleteAccount,
-            onVerified: (_, token) => _delete(token: token),
+            onVerified: (_, token) => _delete(token: token, onCodeScreen: true),
           );
         } else if (state.status.isError) {
           MessageUtils.showFailure(state.failure!);
@@ -463,7 +553,7 @@ class _DeleteViewState extends State<_DeleteView> {
                     label: LocaleKeys.web_auth_password.tr(),
                     controller: _password,
                     errorText: fieldMessage(_failure, 'password', namespace: 'web.auth.errors'),
-                    onSubmitted: (_) => _delete(password: _password.text),
+                    onSubmitted: (_) => _start(user),
                   ),
                   const SizedBox(height: 6),
                   Text(LocaleKeys.app_account_deletePasswordHint.tr(), style: text.labelSmall),
@@ -477,6 +567,18 @@ class _DeleteViewState extends State<_DeleteView> {
                     LocaleKeys.errors_account_reauthRequired.tr(),
                     style: text.bodySmall!.copyWith(color: colors.warning),
                   ),
+                if (user.twoFactorEnabled) ...[
+                  const SizedBox(height: 16),
+                  DurraField(
+                    label: LocaleKeys.web_account_twoFactorCodeAny.tr(),
+                    controller: _factor,
+                    enabled: !busy,
+                    ltr: true,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    errorText: _factorError,
+                    onSubmitted: (_) => _start(user),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
@@ -485,16 +587,12 @@ class _DeleteViewState extends State<_DeleteView> {
                     minimumSize: const Size.fromHeight(AppSize.buttonLg),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSize.radiusMd)),
                   ),
-                  onPressed: busy || (!user.hasPassword && !user.phoneVerified)
-                      ? null
-                      : user.hasPassword
-                      ? () => _delete(password: _password.text)
-                      : () => context.read<AuthCubit>().sendCode(purpose: CodePurpose.deleteAccount),
+                  onPressed: busy || (!user.hasPassword && !user.phoneVerified) ? null : () => _start(user),
                   icon: busy
                       ? const ButtonSpinner(size: 16, color: Colors.white)
                       : const Icon(LucideIcons.trash2, size: 18),
                   label: Text(
-                    user.hasPassword
+                    user.hasPassword || _token != null
                         ? LocaleKeys.web_account_deleteConfirm.tr()
                         : LocaleKeys.web_account_deleteSendCode.tr(),
                   ),

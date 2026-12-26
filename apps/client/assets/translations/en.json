@@ -88,14 +88,32 @@
       "editAddressTitle": "Edit address",
       "emailVerified": "Confirmed",
       "passwordSet": "Password saved",
-      "activeOrders": "{count} on the way"
+      "activeOrders": "{count} on the way",
+      "signedOutOthers": "Your other devices were signed out.",
+      "emailPendingCancelled": "Email change cancelled",
+      "confirmTitle": "Confirm it's you",
+      "confirmNeedsPassword": "Your account has no password. Set one first to make this change.",
+      "twoFactorNoApp": "We found no authenticator app on this phone. Install one such as Google Authenticator, or copy the key.",
+      "recoveryShare": "Share",
+      "recoveryLeaveTitle": "You haven't saved your recovery codes",
+      "recoveryLeaveBody": "We can't show them again. Without them you could lose your account if you lose your phone.",
+      "recoveryLeave": "Leave without saving",
+      "recoveryLeft": {
+        "zero": "No recovery codes left",
+        "one": "{} recovery code left",
+        "two": "{} recovery codes left",
+        "few": "{} recovery codes left",
+        "many": "{} recovery codes left",
+        "other": "{} recovery codes left"
+      }
     },
     "auth": {
       "resendIn": "Send a new code in {seconds} s",
       "codeHint": "Codes go to the team's Slack while the store is in testing.",
       "newPasswordTitle": "Choose a new password",
-      "signedOutEverywhere": "You were signed out on every device. Sign in with the new password.",
-      "demo": "Demo: +201001234567 / password · code 123456"
+      "demo": "Demo: +201001234567 / password · code 123456",
+      "paste": "Paste code",
+      "twoFactorWait": "Too many wrong codes. Try again in {time}."
     },
     "checkout": {
       "pickGovernorate": "Choose your governorate",
@@ -239,7 +257,9 @@
     "account": {
       "reauthRequired": "Sign in again to confirm.",
       "orderOpen": "You have an order in progress. You can delete your account once it's finished.",
-      "addressLimit": "You've reached the limit of saved addresses."
+      "addressLimit": "You've reached the limit of saved addresses.",
+      "recentChange": "Your email or mobile number changed recently. For your safety, the account can’t be deleted yet. Please try again later.",
+      "deleted": "This account was deleted. Contact our support team for help."
     },
     "guest": {
       "tokenRequired": "Something went wrong with your cart. Restart the app and try again."
@@ -269,6 +289,16 @@
     "delivery": {
       "photoRequired": "Take a photo of the delivery first.",
       "photoNotAllowed": "You can add a photo only while the order is out for delivery."
+    },
+    "twoFactor": {
+      "invalid": "That code is not correct, or it was already used. Try the next one.",
+      "required": "Enter the code from your authenticator app.",
+      "challengeExpired": "Please sign in again.",
+      "setupExpired": "Setup took too long. Start again.",
+      "contactRequired": "Add an email or confirm your mobile number first.",
+      "alreadyEnabled": "This was changed on another device.",
+      "notEnabled": "This was changed on another device.",
+      "throttled": "Too many wrong codes. Wait a little and try again."
     }
   },
   "web": {
@@ -722,7 +752,8 @@
         "orderOpen": "You have an order in progress. You can delete your account once it is delivered or cancelled.",
         "reauthRequired": "Sign in again to confirm.",
         "socialFailed": "We couldn't sign you in with that account. Please try again.",
-        "socialLinkedElsewhere": "That account is already linked to another Al Durra account."
+        "socialLinkedElsewhere": "That account is already linked to another Al Durra account.",
+        "accountDeleted": "This account was deleted. Contact our support team for help."
       },
       "login": "Mobile number or email",
       "loginHint": "Egyptian numbers can start with 01; other countries with +.",
@@ -743,7 +774,17 @@
       "resetCodeDescription": "If an account uses {phone}, we sent it a 6-digit code. Enter it with your new password.",
       "continueWithGoogle": "Continue with Google",
       "continueWithApple": "Continue with Apple",
-      "or": "or"
+      "or": "or",
+      "contactSupport": "Contact support",
+      "twoFactorTitle": "Enter your code",
+      "twoFactorDescription": "Open your authenticator app and enter the 6-digit code for Al Durra.",
+      "twoFactorCode": "Code from your app",
+      "twoFactorRecoveryDescription": "Enter one of the recovery codes you saved. Each one works once.",
+      "recoveryCode": "Recovery code",
+      "useRecoveryCode": "Use a recovery code",
+      "useAppCode": "Use a code from the app",
+      "twoFactorHelp": "Lost your phone and your recovery codes? Call us:",
+      "twoFactorExpiredToast": "Please sign in again."
     },
     "account": {
       "title": "My account",
@@ -823,12 +864,12 @@
       "code": "Verification code",
       "deleteTitle": "Delete account",
       "deleteOpen": "Delete",
-      "deleteBody": "This removes your name, contact details, addresses, cart and wishlist. Your past orders stay in the store’s records.",
+      "deleteBody": "This closes your account and signs you out on every device. The store keeps your details and past orders. If you change your mind, contact our support team.",
       "deleteCodeHint": "We send a code to {phone} to confirm.",
       "deleteSendCode": "Send code",
       "deleteResendCode": "Send a new code",
       "deleteConfirm": "Delete my account",
-      "deleteConfirmQuestion": "Delete your account? This can’t be undone.",
+      "deleteConfirmQuestion": "Delete your account? You won’t be able to sign in to it again unless our support team restores it.",
       "deletedToast": "Your account was deleted",
       "socialLinked": "Sign-in method linked.",
       "signInTitle": "Ways to sign in",
@@ -844,7 +885,35 @@
       "pinLabel": "Pin your location (optional)",
       "pinHint": "Tap the map to help our driver find you.",
       "pinSet": "Location pinned. Drag the pin to adjust it.",
-      "pinClear": "Remove pin"
+      "pinClear": "Remove pin",
+      "confirmPasswordHint": "We ask because your email and mobile number can reset your password.",
+      "confirmAgain": "That took a while. Enter your new number again.",
+      "twoFactorTitle": "Two-factor login",
+      "twoFactorBody": "Signing in asks for a code from an app on your phone, so a stolen password alone can’t open your account.",
+      "twoFactorOn": "On",
+      "twoFactorOff": "Off",
+      "twoFactorSetUp": "Set up",
+      "twoFactorManage": "Manage",
+      "twoFactorStart": "Continue",
+      "twoFactorNeedsContact": "Add an email or confirm your mobile number first, so we can help if you lose your phone.",
+      "twoFactorScan": "Scan this with an authenticator app such as Google Authenticator. On this phone, open the app with the button or copy the key.",
+      "twoFactorOpenApp": "Open authenticator app",
+      "twoFactorKey": "Setup key",
+      "copy": "Copy",
+      "copied": "Copied",
+      "twoFactorTurnOn": "Turn on",
+      "twoFactorOnToast": "Two-factor login is on. Your other devices were signed out.",
+      "twoFactorOffToast": "Two-factor login is off",
+      "recoveryTitle": "Save your recovery codes",
+      "recoveryBody": "If you lose your phone, each of these signs you in once. We can’t show them again.",
+      "recoverySaved": "I saved them somewhere safe",
+      "recoveryDone": "Done",
+      "recoveryLow": "You’re running out of recovery codes. Get new ones.",
+      "twoFactorCodeAny": "Code from your app, or a recovery code",
+      "twoFactorCodeAnyHint": "We ask for this before any change.",
+      "recoveryReplace": "Get new recovery codes",
+      "twoFactorTurnOff": "Turn off",
+      "twoFactorManageBody": "New recovery codes replace the old ones."
     },
     "brands": {
       "eyebrow": "Brands",

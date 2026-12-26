@@ -28,6 +28,7 @@ abstract final class ApiConstants {
   static const register = '/auth/register';
   static const login = '/auth/login';
   static const firebase = '/auth/firebase';
+  static const twoFactorSignIn = '/auth/two-factor';
   static const logout = '/auth/logout';
   static const passwordEmail = '/auth/password/email';
   static const passwordReset = '/auth/password/reset';
@@ -38,9 +39,13 @@ abstract final class ApiConstants {
   static const meCodeVerify = '/me/code/verify';
   static const mePhone = '/me/phone';
   static const meEmail = '/me/email';
+  static const mePendingEmail = '/me/email/pending';
   static const meEmailVerification = '/me/email/verification';
   static const mePassword = '/me/password';
   static const meFirstPassword = '/me/password/first';
+  static const meTwoFactor = '/me/two-factor';
+  static const meTwoFactorConfirm = '/me/two-factor/confirm';
+  static const meRecoveryCodes = '/me/two-factor/recovery-codes';
   static const meSocial = '/me/social';
   static const meDevices = '/me/devices';
   static String meDevice(String token) => '/me/devices/${Uri.encodeComponent(token)}';

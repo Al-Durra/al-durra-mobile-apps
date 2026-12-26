@@ -4,6 +4,7 @@ import 'package:durra_client/src/core/di/service_locator.dart';
 import 'package:durra_client/src/core/shared/cubits/app_config/app_config_cubit.dart';
 import 'package:durra_client/src/core/shared/cubits/session/session_cubit.dart';
 import 'package:durra_client/src/core/shared/models/address_model.dart';
+import 'package:durra_client/src/core/shared/models/user_model.dart';
 import 'package:durra_client/src/features/account/cubit/address_book_cubit.dart';
 import 'package:durra_client/src/features/auth/data/repositories/auth_repository.dart';
 import 'package:durra_client/src/features/cart/cubit/cart_cubit.dart';
@@ -27,7 +28,7 @@ Future<void> _boot({bool signedIn = true, bool withCart = true}) async {
   await Future.wait([getIt<AppConfigCubit>().load(), getIt<SessionCubit>().restore()]);
   if (signedIn) {
     final session = await AuthRepository().login(login: '+201001234567', password: 'password');
-    await getIt<SessionCubit>().signedIn(session.tryGetSuccess()!);
+    await getIt<SessionCubit>().signedIn(session.tryGetSuccess()! as AuthSession);
   }
   if (withCart) {
     await getIt<CartCubit>().add(1001);

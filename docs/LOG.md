@@ -205,3 +205,16 @@ All free and maintained:
 - **Production:** `APP_ENV=prod` removes the screen and ignores any saved address. Set it, with the real `API_BASE_URL`, for store builds.
 - **Permissions:** the customer app now asks for the camera, only when scanning. Before a store release, drop `durra_server` from the app if the store questions that permission.
 - **Packages added:** `mobile_scanner` (camera; ML Kit on Android, Vision on iOS) and `qr` (drawing). Both are free.
+
+## Account security, deleted accounts and two-factor login (2026-12-27)
+
+From the backend handoffs `2026-12-26-2030-account-security`, `-2130-deleted-accounts` and `-2300-two-factor-login`. Texts are the website's own (`resources/js/i18n`).
+
+- **Email and phone:** changing the email, or replacing a verified phone, asks for the password. After a wrong password on the phone's last step, the app asks again and sends the same code token. A waiting email has a "Cancel" button.
+- **Two-factor login:** the code screen at sign-in, setup (open the authenticator app, QR code, key to copy), recovery codes shown once (copy, share, a warning before leaving), turning it off, and the code when deleting the account.
+- **Secrets:** the challenge token, key and recovery codes live in memory only and are kept out of logs and `toString`. Android blocks screenshots on the setup screen (`SecureWindow` and `MainActivity.kt`).
+- **Deleted accounts:** new delete text, and ways to reach support when a deleted account signs in. No number of days is mentioned anywhere.
+- **Pushes:** the new ids need no code: every `type: account` push reloads the user and opens the account tab.
+- **Delivery fees show at checkout only.** The address book's governorate picker has no prices, because delivery may come to depend on the order and not only on the governorate. The checkout total already comes from the server's quote.
+- **Still waiting for Firebase (BUILD-PLAN §13 Q2):** Google and Apple sign-in, so also confirming with a new `id_token`, `account.deleted` from `/auth/firebase`, and revoking Apple's token before deleting. Until then, an account without a password is asked to set one first. `IdentityProof.idToken` is ready for it.
+- **Package added:** `share_plus` (free), for the recovery codes. `QrCodeView` and `qr` moved from `durra_server` to `durra_ui`.

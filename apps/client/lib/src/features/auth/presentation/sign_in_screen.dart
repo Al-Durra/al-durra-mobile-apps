@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../config/language/locale_keys.g.dart';
 import '../../../core/helpers/field_errors.dart';
+import '../../../core/widgets/support_actions.dart';
 import '../cubit/auth_cubit.dart';
 import 'auth_scaffold.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
+import 'two_factor_screen.dart';
 
 /// Sign in (website auth/login.tsx): one field for the mobile number or the
 /// email, and the password. Returns to where the customer came from, or
@@ -67,14 +69,20 @@ class _SignInViewState extends State<_SignInView> {
     context.read<AuthCubit>().login(login: _normalised(login), password: _password.text);
   }
 
+  void _finish() {
+    final then = widget.then;
+    then == null ? Go.back() : Go.off(then);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return BlocConsumer<AuthCubit, AuthState>(
-      listener: (context, state) {
+      // The code screen shares the cubit and answers for itself.
+      listenWhen: (_, state) => state.action == AuthAction.login,
+      listener: (context, state) async {
         if (state.done(AuthAction.login)) {
-          final then = widget.then;
-          then == null ? Go.back() : Go.off(then);
+          if (!state.needsCode || await TwoFactorScreen.open(context)) _finish();
         } else if (state.status.isError && state.failure is! ValidationFailure) {
           MessageUtils.showFailure(state.failure!);
         }
@@ -90,7 +98,7 @@ class _SignInViewState extends State<_SignInView> {
           children: [
             DurraField(
               label: LocaleKeys.web_auth_login.tr(),
-              hint: LocaleKeys.web_auth_loginHint.tr(),
+              helper: LocaleKeys.web_auth_loginHint.tr(),
               controller: _login,
               enabled: !busy,
               ltr: true,
@@ -100,6 +108,10 @@ class _SignInViewState extends State<_SignInView> {
               errorText: _loginError ?? fieldMessage(failure, 'login', namespace: 'web.auth.errors'),
               onChanged: (_) => context.read<AuthCubit>().clearError(),
             ),
+            if (failure?.fieldError('login') == 'accountDeleted') ...[
+              const SizedBox(height: 10),
+              const SupportActions(),
+            ],
             const SizedBox(height: 16),
             PasswordField(
               label: LocaleKeys.web_auth_password.tr(),

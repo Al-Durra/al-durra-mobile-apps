@@ -438,6 +438,7 @@ class _AddressSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       AddressFields(
+                        showFees: true,
                         controller: form,
                         governorates: data.governorates,
                         errors: state.fieldErrors,

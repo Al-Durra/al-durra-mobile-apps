@@ -7,16 +7,30 @@ import 'dart:ui' as ui;
 
 import 'package:durra_client/src/config/res/constants_manager.dart';
 import 'package:durra_client/src/core/di/service_locator.dart';
+import 'package:durra_client/src/core/helpers/identity_proof.dart';
 import 'package:durra_client/src/core/shared/cubits/app_config/app_config_cubit.dart';
 import 'package:durra_client/src/core/shared/cubits/session/session_cubit.dart';
 import 'package:durra_client/src/core/shared/cubits/settings/settings_cubit.dart';
+import 'package:durra_client/src/core/shared/models/address_model.dart';
+import 'package:durra_client/src/core/shared/models/user_model.dart';
+import 'package:durra_client/src/core/widgets/address_fields.dart';
+import 'package:durra_client/src/features/account/cubit/two_factor_cubit.dart';
+import 'package:durra_client/src/features/account/data/two_factor_repository.dart';
 import 'package:durra_client/src/features/account/presentation/account_screen.dart';
 import 'package:durra_client/src/features/account/presentation/address_book_screen.dart';
+import 'package:durra_client/src/features/account/presentation/identity_field.dart';
+import 'package:durra_client/src/features/account/presentation/phone_screen.dart';
+import 'package:durra_client/src/features/account/presentation/security_screen.dart';
+import 'package:durra_client/src/features/account/presentation/two_factor_settings_screen.dart';
+import 'package:durra_client/src/features/auth/cubit/auth_cubit.dart';
 import 'package:durra_client/src/features/auth/data/repositories/auth_repository.dart';
+import 'package:durra_client/src/features/auth/presentation/sign_in_screen.dart';
+import 'package:durra_client/src/features/auth/presentation/two_factor_screen.dart';
 import 'package:durra_client/src/features/cart/cubit/cart_cubit.dart';
 import 'package:durra_client/src/features/cart/presentation/cart_screen.dart';
 import 'package:durra_client/src/features/catalog/presentation/home/home_screen.dart';
 import 'package:durra_client/src/features/catalog/presentation/product/product_screen.dart';
+import 'package:durra_client/src/features/checkout/data/checkout_repository.dart';
 import 'package:durra_client/src/features/checkout/presentation/checkout_screen.dart';
 import 'package:durra_client/src/features/checkout/presentation/order_placed_screen.dart';
 import 'package:durra_client/src/features/content/presentation/about_screen.dart';
@@ -116,6 +130,7 @@ Future<void> _scene(
   bool withCart = false,
   int frames = 24,
   Future<void> Function()? prepare,
+  Future<void> Function(WidgetTester tester)? act,
 }) async {
   if (_only != null && !name.contains(_only!)) return;
   await tester.runAsync(() async {
@@ -127,7 +142,7 @@ Future<void> _scene(
     await Future.wait([getIt<AppConfigCubit>().load(), getIt<SessionCubit>().restore()]);
     if (signedIn) {
       final session = await AuthRepository().login(login: '+201001234567', password: 'password');
-      await getIt<SessionCubit>().signedIn(session.tryGetSuccess()!);
+      await getIt<SessionCubit>().signedIn(session.tryGetSuccess()! as AuthSession);
     }
     if (withCart) {
       await getIt<CartCubit>().add(1001);
@@ -157,6 +172,13 @@ Future<void> _scene(
   }
   for (var i = 0; i < frames; i++) {
     await tester.pump(const Duration(milliseconds: 100));
+  }
+  if (act != null) {
+    await act(tester);
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
   await tester.runAsync(() async {
     final boundary = _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -239,6 +261,69 @@ void main() {
     await _scene(tester, 'account_user_ar', () => const AccountScreen(), signedIn: true);
     await _scene(tester, 'account_user_en_dark', () => const AccountScreen(), signedIn: true, locale: 'en', dark: true);
     await _scene(tester, 'addresses_ar', () => const AddressBookScreen(), signedIn: true);
+    // The narrow phone of the store's screenshots.
+    tester.view.physicalSize = const Size(360 * 3, 780 * 3);
+    await _scene(tester, 'narrow_account_guest_ar', () => const AccountScreen());
+    await _scene(tester, 'narrow_sign_in_ar', () => const SignInScreen());
+    List<Governorate>? places;
+    await _scene(
+      tester,
+      'narrow_governorates_profile_ar',
+      () => Scaffold(body: GovernorateSheet(governorates: places!)),
+      signedIn: true,
+      withCart: true,
+      prepare: () async => places = (await CheckoutRepository().load()).tryGetSuccess()!.governorates,
+    );
+    await _scene(tester, 'security_ar', () => const SecurityScreen(), signedIn: true);
+    await _scene(tester, 'phone_change_ar', () => const PhoneScreen(), signedIn: true);
+    Future<void> twoFactorOn() async {
+      final repo = TwoFactorRepository();
+      await repo.begin(IdentityProof.password('password'));
+      await repo.confirm(SecondFactor.app('123456'));
+      await getIt<SessionCubit>().refreshUser();
+    }
+
+    Future<void> startSetup(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextField), 'password');
+      await tester.tap(find.byType(DurraButton));
+    }
+
+    await _scene(tester, 'two_factor_setup_ar', () => const TwoFactorSettingsScreen(), signedIn: true, act: startSetup);
+    await _scene(
+      tester,
+      'two_factor_codes_en_dark',
+      () => const TwoFactorSettingsScreen(),
+      signedIn: true,
+      locale: 'en',
+      dark: true,
+      act: (tester) async {
+        final cubit = BlocProvider.of<TwoFactorCubit>(tester.element(find.byType(IdentityField)));
+        await tester.runAsync(() async {
+          await cubit.begin(IdentityProof.password('password'));
+          await cubit.confirm('123456');
+        });
+      },
+    );
+    await _scene(
+      tester,
+      'two_factor_manage_ar',
+      () => const TwoFactorSettingsScreen(),
+      signedIn: true,
+      prepare: twoFactorOn,
+    );
+    await _scene(
+      tester,
+      'delete_two_factor_ar',
+      () => const DeleteAccountScreen(),
+      signedIn: true,
+      prepare: twoFactorOn,
+    );
+    await _scene(
+      tester,
+      'two_factor_sign_in_ar',
+      () => BlocProvider(create: (_) => AuthCubit(), child: const TwoFactorScreen()),
+    );
+    tester.view.physicalSize = const Size(393 * 3, 852 * 3);
     await _scene(tester, 'about_ar', () => const AboutScreen(), frames: 30);
     await _scene(tester, 'faq_en', () => const FaqScreen(), locale: 'en');
     await _scene(tester, 'contact_ar', () => const ContactScreen());

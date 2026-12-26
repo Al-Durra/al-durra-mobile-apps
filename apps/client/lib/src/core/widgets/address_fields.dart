@@ -99,7 +99,7 @@ class AddressFormController extends ChangeNotifier {
   }
 }
 
-/// Recipient, phone, governorate (with its fee), city, street, building and notes.
+/// Recipient, phone, governorate, city, street, building and notes.
 class AddressFields extends StatelessWidget {
   const AddressFields({
     super.key,
@@ -110,6 +110,7 @@ class AddressFields extends StatelessWidget {
     this.onGovernorate,
     this.withLabel = false,
     this.enabled = true,
+    this.showFees = false,
     this.freeShipping = false,
   });
 
@@ -121,6 +122,10 @@ class AddressFields extends StatelessWidget {
   final bool withLabel;
   final bool enabled;
 
+  /// Delivery fees beside the governorates: at checkout only. What delivery
+  /// costs depends on the order, so an address on its own never names a price.
+  final bool showFees;
+
   /// The order ships free: fees show as "Free".
   final bool freeShipping;
 
@@ -129,8 +134,12 @@ class AddressFields extends StatelessWidget {
   Future<void> _pickGovernorate(BuildContext context) async {
     final picked = await SheetScaffold.show<int>(
       context,
-      builder: (_) =>
-          GovernorateSheet(governorates: governorates, selected: controller.governorateId, freeShipping: freeShipping),
+      builder: (_) => GovernorateSheet(
+        governorates: governorates,
+        selected: controller.governorateId,
+        showFees: showFees,
+        freeShipping: freeShipping,
+      ),
     );
     if (picked == null) return;
     controller.setGovernorate(picked);
@@ -184,6 +193,7 @@ class AddressFields extends StatelessWidget {
               governorate: governorate,
               enabled: enabled,
               errorText: _error('governorate_id'),
+              showFees: showFees,
               freeShipping: freeShipping,
               onTap: () => _pickGovernorate(context),
             ),
@@ -239,6 +249,7 @@ class _GovernorateField extends StatelessWidget {
     required this.governorate,
     required this.enabled,
     required this.errorText,
+    required this.showFees,
     required this.freeShipping,
     required this.onTap,
   });
@@ -246,6 +257,7 @@ class _GovernorateField extends StatelessWidget {
   final Governorate? governorate;
   final bool enabled;
   final String? errorText;
+  final bool showFees;
   final bool freeShipping;
   final VoidCallback onTap;
 
@@ -288,7 +300,7 @@ class _GovernorateField extends StatelessWidget {
                       style: text.bodyMedium!.copyWith(color: g == null ? colors.mutedText : colors.heading),
                     ),
                   ),
-                  if (g != null) _Fee(fee: g.fee, free: freeShipping),
+                  if (g != null && showFees) _Fee(fee: g.fee, free: freeShipping),
                   const SizedBox(width: 6),
                   Icon(LucideIcons.chevronDown, size: 18, color: colors.mutedText),
                 ],
@@ -329,12 +341,19 @@ class _Fee extends StatelessWidget {
 }
 
 /// The governorate picker: search, then each governorate with its delivery
-/// days and fee (checkout/show.tsx's select, as a sheet).
+/// days, and at checkout its fee (checkout/show.tsx's select, as a sheet).
 class GovernorateSheet extends StatefulWidget {
-  const GovernorateSheet({super.key, required this.governorates, this.selected, this.freeShipping = false});
+  const GovernorateSheet({
+    super.key,
+    required this.governorates,
+    this.selected,
+    this.showFees = false,
+    this.freeShipping = false,
+  });
 
   final List<Governorate> governorates;
   final int? selected;
+  final bool showFees;
   final bool freeShipping;
 
   @override
@@ -410,7 +429,7 @@ class _GovernorateSheetState extends State<GovernorateSheet> {
                         ],
                       ),
                     ),
-                    _Fee(fee: g.fee, free: widget.freeShipping),
+                    if (widget.showFees) _Fee(fee: g.fee, free: widget.freeShipping),
                   ],
                 ),
               ),

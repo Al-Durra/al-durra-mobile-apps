@@ -1,6 +1,7 @@
 import 'package:durra_core/durra_core.dart';
 import 'package:equatable/equatable.dart';
 
+import '../../../core/helpers/identity_proof.dart';
 import '../../../core/network/api_constants.dart';
 import '../../../core/shared/models/address_model.dart';
 import '../../../core/shared/models/user_model.dart';
@@ -16,18 +17,29 @@ class AccountRepository extends BaseRepository {
     mapper: _user,
   );
 
-  Future<Result<UserModel, Failure>> setPhone({required String phone, required String verificationToken}) => guard(
+  /// [proof] only when the account's phone is already verified.
+  Future<Result<UserModel, Failure>> setPhone({
+    required String phone,
+    required String verificationToken,
+    IdentityProof? proof,
+  }) => guard(
     NetworkRequest(
       method: RequestMethod.put,
       path: ApiConstants.mePhone,
-      body: {'phone': phone, 'verification_token': verificationToken},
+      body: {'phone': phone, 'verification_token': verificationToken, ...?proof?.body},
     ),
     mapper: _user,
   );
 
-  Future<Result<UserModel, Failure>> changeEmail(String email) => guard(
-    NetworkRequest(method: RequestMethod.put, path: ApiConstants.meEmail, body: {'email': email}),
+  Future<Result<UserModel, Failure>> changeEmail(String email, {required IdentityProof proof}) => guard(
+    NetworkRequest(method: RequestMethod.put, path: ApiConstants.meEmail, body: {'email': email, ...proof.body}),
     mapper: _user,
+  );
+
+  /// Drops the address waiting in `pendingEmail`.
+  Future<Result<void, Failure>> cancelPendingEmail() => guard(
+    NetworkRequest(method: RequestMethod.delete, path: ApiConstants.mePendingEmail),
+    mapper: _none,
   );
 
   Future<Result<void, Failure>> resendEmailVerification() => guard(
@@ -54,14 +66,15 @@ class AccountRepository extends BaseRepository {
         mapper: _none,
       );
 
-  Future<Result<void, Failure>> deleteAccount({String? password, String? verificationToken}) => guard(
-    NetworkRequest(
-      method: RequestMethod.delete,
-      path: ApiConstants.me,
-      body: {'password': ?password, 'verification_token': ?verificationToken},
-    ),
-    mapper: _none,
-  );
+  Future<Result<void, Failure>> deleteAccount({String? password, String? verificationToken, SecondFactor? factor}) =>
+      guard(
+        NetworkRequest(
+          method: RequestMethod.delete,
+          path: ApiConstants.me,
+          body: {'password': ?password, 'verification_token': ?verificationToken, ...?factor?.body},
+        ),
+        mapper: _none,
+      );
 }
 
 /// `{"data": [...], "limit": 10}`: the whole list, default first.

@@ -1,5 +1,6 @@
 import 'package:durra_core/durra_core.dart';
 
+import '../../../../core/helpers/identity_proof.dart';
 import '../../../../core/network/api_constants.dart';
 import '../../../../core/shared/models/user_model.dart';
 
@@ -26,11 +27,25 @@ class AuthRepository extends BaseRepository {
     mapper: (json) => UserModel.fromJson(Json.data(json)),
   );
 
-  Future<Result<AuthSession, Failure>> login({required String login, required String password}) async => guard(
+  /// An [AuthSession], or a [TwoFactorChallenge] when the account asks for a code.
+  Future<Result<SignInStep, Failure>> login({required String login, required String password}) async => guard(
     NetworkRequest(
       method: RequestMethod.post,
       path: ApiConstants.login,
       body: {'login': login, 'password': password, 'device_name': await DeviceName.resolve()},
+    ),
+    mapper: SignInStep.fromJson,
+  );
+
+  /// The second step. The guest's cart merges here (`X-Guest-Token`).
+  Future<Result<AuthSession, Failure>> twoFactor({
+    required TwoFactorChallenge challenge,
+    required SecondFactor factor,
+  }) async => guard(
+    NetworkRequest(
+      method: RequestMethod.post,
+      path: ApiConstants.twoFactorSignIn,
+      body: {'challenge_token': challenge.token, 'device_name': await DeviceName.resolve(), ...factor.body},
     ),
     mapper: AuthSession.fromJson,
   );

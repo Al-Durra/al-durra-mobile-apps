@@ -53,6 +53,9 @@ class ClientFixtures extends FixtureService {
   final List<_Order> _orders = [];
   final Map<String, Map<String, Object?>> _reviews = {};
   final Map<String, String> _verifications = {};
+
+  /// Sign-ins waiting for a code: token → (user, wrong codes).
+  final Map<String, (int, int)> _challenges = {};
   int _nextId = 5000;
   int _nextReference = 7;
 
@@ -289,7 +292,9 @@ class ClientFixtures extends FixtureService {
     'phoneVerified': u.phone != null,
     'phoneParts': _phoneParts(u.phone),
     'hasPassword': u.password != null,
-    'signInMethods': ['password'],
+    'signInMethods': [if (u.password != null) 'password' else 'google'],
+    'twoFactorEnabled': u.twoFactor,
+    'recoveryCodesLeft': u.recoveryCodes.length,
     'locale': u.locale,
     'phoneE164': u.phone,
   };
@@ -752,6 +757,37 @@ class ClientFixtures extends FixtureService {
           'login': ['failed'],
         });
       }
+      if (user.deleted) {
+        throw FixtureResponse.invalid({
+          'login': ['accountDeleted'],
+        });
+      }
+      if (user.twoFactor) {
+        final token = 'fx-challenge-${_nextId++}';
+        _challenges[token] = (user.id, 0);
+        return {
+          'two_factor': {'challenge_token': token, 'expires_in': 600},
+        };
+      }
+      _adoptGuest(user);
+      return {'token': _issueToken(user), 'user': _me(user)};
+    });
+
+    on(RequestMethod.post, '/auth/two-factor', (call) {
+      final token = call.text('challenge_token');
+      final waiting = _challenges[token];
+      if (waiting == null) throw FixtureResponse.rule('twoFactor.challengeExpired');
+      final user = _users[waiting.$1]!;
+      try {
+        _checkFactor(call, user);
+      } on FixtureResponse catch (e) {
+        if (e.body['code'] != 'twoFactor.invalid') rethrow;
+        _challenges[token!] = (waiting.$1, waiting.$2 + 1);
+        if (waiting.$2 + 1 < 5) rethrow;
+        _challenges.remove(token);
+        throw FixtureResponse.rule('twoFactor.challengeExpired');
+      }
+      _challenges.remove(token);
       _adoptGuest(user);
       return {'token': _issueToken(user), 'user': _me(user)};
     });
@@ -778,6 +814,27 @@ class ClientFixtures extends FixtureService {
       return null;
     });
   }
+
+  /// `current_password` before a sensitive change (Google and Apple aren't in the demo).
+  void _confirmIdentity(FixtureCall call, _User user) {
+    if (user.password == null) throw FixtureResponse.rule('account.reauthRequired');
+    final given = call.text('current_password');
+    if (given == user.password) return;
+    throw FixtureResponse.invalid({
+      'current_password': [given == null ? 'password' : 'currentPassword'],
+    });
+  }
+
+  /// The app's code (always [demoCode]) or a recovery code, which is used up.
+  void _checkFactor(FixtureCall call, _User user) {
+    if (!user.twoFactor) throw FixtureResponse.rule('twoFactor.notEnabled');
+    final code = call.text('code') ?? call.text('recovery_code');
+    if (code == null) throw FixtureResponse.rule('twoFactor.required');
+    if (code == demoCode || user.recoveryCodes.remove(code.toUpperCase())) return;
+    throw FixtureResponse.rule('twoFactor.invalid');
+  }
+
+  List<String> _newRecoveryCodes() => [for (var i = 0; i < 8; i++) 'DEMO${'ABCDEFGH'[i]}-${22222 + _nextId++ % 70000}'];
 
   String _verify(FixtureCall call, String? phone) {
     final code = call.text('code');
@@ -827,7 +884,9 @@ class ClientFixtures extends FixtureService {
     });
     on(RequestMethod.put, '/me/phone', (call) {
       final user = _requireUser(call);
+      if (user.phone != null) _confirmIdentity(call, user); // first: a wrong password keeps the token
       _spend(call.text('verification_token'), call.text('phone'));
+      if (user.phone != null) user.recentChange = true;
       user.phone = call.text('phone');
       return {'data': _me(user)};
     });
@@ -839,9 +898,56 @@ class ClientFixtures extends FixtureService {
           'email': ['email'],
         });
       }
+      _confirmIdentity(call, user);
       if (_users.values.any((u) => u.id != user.id && u.email == email)) throw FixtureResponse.rule('email.taken');
       user.pendingEmail = email;
       return {'data': _me(user)};
+    });
+    on(RequestMethod.delete, '/me/email/pending', (call) {
+      _requireUser(call).pendingEmail = null;
+      return null;
+    });
+    on(RequestMethod.post, '/me/two-factor', (call) {
+      final user = _requireUser(call);
+      _confirmIdentity(call, user);
+      if (user.twoFactor) throw FixtureResponse.rule('twoFactor.alreadyEnabled');
+      if (user.email == null && user.phone == null) throw FixtureResponse.rule('twoFactor.contactRequired');
+      const secret = 'JBSWY3DPEHPK3PXP';
+      final holder = Uri.encodeComponent(user.email ?? user.phone!);
+      return {
+        'secret': secret,
+        'otpauth_uri':
+            'otpauth://totp/Al%20Durra:$holder?secret=$secret&issuer=Al%20Durra&algorithm=SHA1&digits=6&period=30',
+      };
+    });
+    on(RequestMethod.post, '/me/two-factor/confirm', (call) {
+      final user = _requireUser(call);
+      if (user.twoFactor) throw FixtureResponse.rule('twoFactor.alreadyEnabled');
+      if (call.text('code') != demoCode) throw FixtureResponse.rule('twoFactor.invalid');
+      user
+        ..twoFactor = true
+        ..recoveryCodes = _newRecoveryCodes();
+      return {
+        'recovery_codes': [...user.recoveryCodes],
+      };
+    });
+    on(RequestMethod.post, '/me/two-factor/recovery-codes', (call) {
+      final user = _requireUser(call);
+      _confirmIdentity(call, user);
+      _checkFactor(call, user);
+      user.recoveryCodes = _newRecoveryCodes();
+      return {
+        'recovery_codes': [...user.recoveryCodes],
+      };
+    });
+    on(RequestMethod.delete, '/me/two-factor', (call) {
+      final user = _requireUser(call);
+      _confirmIdentity(call, user);
+      _checkFactor(call, user);
+      user
+        ..twoFactor = false
+        ..recoveryCodes = [];
+      return null;
     });
     on(RequestMethod.post, '/me/email/verification', (call) {
       _requireUser(call);
@@ -888,8 +994,10 @@ class ClientFixtures extends FixtureService {
           'password': ['currentPassword'],
         });
       }
+      if (user.twoFactor) _checkFactor(call, user);
       if (call.text('password') == null) _spend(call.text('verification_token'), user.phone);
-      _users.remove(user.id);
+      if (user.recentChange) throw FixtureResponse.rule('account.recentChange');
+      user.deleted = true; // kept, as the store does: support can restore it
       _tokens.removeWhere((_, id) => id == user.id);
       return null;
     });
@@ -1297,6 +1405,12 @@ class _User {
   String? phone;
   String? password;
   String locale = 'ar';
+  bool deleted = false;
+  bool twoFactor = false;
+  List<String> recoveryCodes = [];
+
+  /// The email or phone was replaced: the account can't be deleted yet.
+  bool recentChange = false;
 }
 
 class _CartLine {

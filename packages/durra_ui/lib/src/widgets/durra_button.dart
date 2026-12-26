@@ -81,7 +81,6 @@ class _DurraButtonState extends State<DurraButton> {
     final label = Text(
       widget.label,
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       style: TextStyle(fontSize: font, fontWeight: FontWeight.w500, color: fg, height: 1.2),
     );
 
@@ -93,7 +92,10 @@ class _DurraButtonState extends State<DurraButton> {
           ButtonSpinner(color: fg)
         else ...[
           if (widget.icon != null) ...[Icon(widget.icon, size: 18, color: fg), const SizedBox(width: 8)],
-          Flexible(child: label),
+          // A long label shrinks a little before it would lose letters.
+          Flexible(
+            child: FittedBox(fit: BoxFit.scaleDown, child: label),
+          ),
           if (widget.trailingIcon != null) ...[
             const SizedBox(width: 8),
             Directionality.of(context) == TextDirection.rtl

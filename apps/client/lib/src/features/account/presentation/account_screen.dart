@@ -10,12 +10,12 @@ import '../../../app/server_setup_screen.dart';
 import '../../../config/env/app_env.dart';
 import '../../../config/language/locale_keys.g.dart';
 import '../../../core/di/service_locator.dart';
-import '../../../core/helpers/external_links.dart';
 import '../../../core/push/push_coordinator.dart';
 import '../../../core/shared/cubits/app_config/app_config_cubit.dart';
 import '../../../core/shared/cubits/session/session_cubit.dart';
 import '../../../core/shared/cubits/settings/settings_cubit.dart';
 import '../../../core/shared/models/user_model.dart';
+import '../../../core/widgets/support_actions.dart';
 import '../../auth/presentation/register_screen.dart';
 import '../../auth/presentation/sign_in_screen.dart';
 import '../../content/presentation/about_screen.dart';
@@ -611,23 +611,7 @@ class _HelpCard extends StatelessWidget {
     final colors = context.colors;
     final text = Theme.of(context).textTheme;
     final store = context.select<AppConfigCubit, StoreInfo>((c) => c.state.store);
-    final actions = <(IconData, String, VoidCallback)>[
-      if (store.hotline != null)
-        (
-          LucideIcons.phone,
-          LocaleKeys.app_account_call.tr(namedArgs: {'number': store.hotline!}),
-          () => ExternalLinks.call(store.hotline!),
-        ),
-      if (store.whatsapp != null)
-        (
-          LucideIcons.messageCircle,
-          LocaleKeys.app_account_whatsapp.tr(),
-          () => ExternalLinks.whatsapp(store.whatsapp!),
-        ),
-      if (store.email != null)
-        (LucideIcons.mail, LocaleKeys.app_account_email.tr(), () => ExternalLinks.email(store.email!)),
-    ];
-    if (actions.isEmpty) return const SizedBox.shrink();
+    if (!SupportActions.available(store)) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -654,20 +638,7 @@ class _HelpCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (icon, label, onTap) in actions)
-                ActionChip(
-                  avatar: Icon(icon, size: 16, color: colors.accent),
-                  label: Text(label),
-                  onPressed: onTap,
-                  backgroundColor: colors.surface,
-                  side: BorderSide(color: colors.accentLine),
-                ),
-            ],
-          ),
+          const SupportActions(),
         ],
       ),
     );
